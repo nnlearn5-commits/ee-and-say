@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffb703">
+<title>شوف وقول · See &amp; Say</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff8e7; --ink: #2b2d42; --muted: #6c6f85;
+    --sun: #ffb703; --sky: #219ebc; --leaf: #2a9d8f; --rose: #ef476f; --grape: #8338ec;
+    --card: #ffffff; --radius: 22px;
+    --target-size: 24px;
+    font-family: "Baloo Bhaijaan 2", system-ui, sans-serif;
+  }
+  @media (pointer: coarse) { :root { --target-size: 44px; } }
+  * { box-sizing: border-box; }
+  html { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+  body { margin: 0; background: var(--bg); color: var(--ink); min-block-size: 100dvh; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; min-block-size: var(--target-size); min-inline-size: var(--target-size); }
+  img, video { max-inline-size: 100%; }
+  h1, h2 { text-wrap: balance; margin: 0; }
+  .en { direction: ltr; unicode-bidi: isolate; font-family: "Baloo Bhaijaan 2", system-ui, sans-serif; }
+  [hidden] { display: none !important; }
+
+  .screen { padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); max-inline-size: 760px; margin-inline: auto; }
+  .topbar { display: flex; align-items: center; gap: .75rem; margin-block-end: 1rem; }
+  .topbar h2 { font-size: 1.6rem; flex: 1; }
+  .back { background: var(--card); border-radius: 50%; inline-size: 52px; block-size: 52px; font-size: 1.6rem; box-shadow: 0 3px 0 #0001; }
+  .stars { background: var(--card); border-radius: 999px; padding: .3rem .9rem; font-weight: 800; font-size: 1.2rem; box-shadow: 0 3px 0 #0001; }
+
+  /* Home */
+  .logo { text-align: center; margin-block: 1.5rem 2rem; }
+  .logo h1 { font-size: clamp(2.2rem, 9vw, 3.4rem); line-height: 1.1; }
+  .logo p { margin: .3rem 0 0; color: var(--muted); font-size: 1.2rem; }
+  .kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .kid { border-radius: var(--radius); padding: 1.5rem 1rem; color: #fff; text-align: center; box-shadow: 0 6px 0 #0002; transition: transform .1s; }
+  .kid:active, .tile:active, .opt:active, .letter:active { transform: translateY(3px) scale(.98); }
+  .kid .face { font-size: 4.5rem; line-height: 1; display: block; }
+  .kid .name { font-size: 2rem; font-weight: 800; display: block; }
+  .kid .meta { opacity: .9; font-size: 1rem; }
+  .kid.anas { background: var(--sky); }
+  .kid.hafsa { background: var(--rose); }
+  .parent-link { display: block; margin: 2rem auto 0; background: transparent; color: var(--muted); text-decoration: underline; font-size: 1rem; }
+
+  /* Menu tiles */
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .tile { background: var(--card); border-radius: var(--radius); padding: 1.2rem .5rem; text-align: center; box-shadow: 0 6px 0 #0001; min-block-size: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; }
+  .tile .ico { font-size: 3.4rem; line-height: 1; }
+  .tile .lbl { font-weight: 800; font-size: 1.3rem; }
+  .tile .sub { color: var(--muted); font-size: .95rem; }
+  .tile.big { grid-column: 1 / -1; background: var(--sun); }
+  .little .tile .sub { display: none; }
+
+  /* Camera */
+  .cam { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; z-index: 5; }
+  .cam-view { position: relative; flex: 1; overflow: hidden; }
+  .cam-view video, .cam-view canvas.overlay, .cam-view img.still { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .cam-view img.still { object-fit: contain; background: #000; }
+  .cam-top { position: absolute; inset-inline: 0; top: 0; padding: max(.75rem, env(safe-area-inset-top, 0px)) .75rem .75rem; display: flex; gap: .5rem; align-items: center; z-index: 2; }
+  .cam-top .back { background: #fffd; }
+  .target { flex: 1; background: #fffe; border-radius: 999px; padding: .4rem 1rem; display: flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 800; font-size: 1.4rem; }
+  .target button { background: var(--sun); border-radius: 50%; inline-size: 46px; block-size: 46px; font-size: 1.3rem; }
+  .cam-msg { position: absolute; inset-inline: 1rem; bottom: 1rem; text-align: center; color: #fff; font-size: 1.2rem; text-shadow: 0 2px 4px #000; z-index: 2; pointer-events: none; }
+  .cam-bar { display: flex; align-items: center; justify-content: space-around; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom, 0px)); background: #111; }
+  .shutter { inline-size: 86px; block-size: 86px; border-radius: 50%; background: #fff; border: 6px solid var(--sun); font-size: 2.2rem; }
+  .side-btn { inline-size: 60px; block-size: 60px; border-radius: 50%; background: #333; color: #fff; font-size: 1.6rem; position: relative; }
+  .side-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.3rem; text-align: center; padding: 2rem; z-index: 3; background: #000c; }
+
+  /* Result dialog */
+  dialog { border: 0; border-radius: 28px; padding: 1.5rem; inline-size: min(92vw, 440px); text-align: center; background: var(--card); color: var(--ink); }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { background: #2b2d42aa; overflow: hidden; overscroll-behavior: contain; }
+  .res-pic { inline-size: 180px; block-size: 180px; object-fit: cover; border-radius: 20px; display: block; margin: 0 auto .5rem; background: #eee; }
+  .res-emoji { font-size: 3rem; line-height: 1; }
+  .res-word { font-size: 3rem; font-weight: 800; line-height: 1.1; color: var(--grape); }
+  .res-ar { font-size: 1.5rem; color: var(--muted); }
+  .res-sentence { font-size: 1.4rem; margin: .4rem 0; }
+  .res-spell { font-size: 1.5rem; letter-spacing: .25em; color: var(--sky); font-weight: 800; }
+  .badge { display: inline-block; background: var(--sun); border-radius: 999px; padding: .2rem .9rem; font-weight: 800; margin-block-end: .4rem; }
+  .row { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; margin-block-start: 1rem; }
+  .btn { border-radius: 999px; padding: .6rem 1.4rem; font-weight: 800; font-size: 1.2rem; background: var(--leaf); color: #fff; box-shadow: 0 4px 0 #0002; }
+  .btn.alt { background: #eee; color: var(--ink); }
+  .btn.warn { background: var(--rose); }
+
+  /* Treasure */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .8rem; }
+  .card { background: var(--card); border-radius: 18px; padding: .5rem; text-align: center; box-shadow: 0 4px 0 #0001; }
+  .card img, .card .emo { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: grid; place-items: center; font-size: 3.5rem; background: #f3f0ff; }
+  .card .w { font-weight: 800; font-size: 1.3rem; }
+  .card .a { color: var(--muted); font-size: .95rem; }
+  .empty { text-align: center; color: var(--muted); font-size: 1.2rem; padding: 2rem 1rem; }
+
+  /* Listen game */
+  .prompt { text-align: center; margin-block: .5rem 1rem; }
+  .speak-big { inline-size: 110px; block-size: 110px; border-radius: 50%; background: var(--sun); font-size: 3rem; box-shadow: 0 6px 0 #0002; }
+  .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .opt { background: var(--card); border-radius: var(--radius); padding: .6rem; box-shadow: 0 6px 0 #0001; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
+  .opt img { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: 16px; }
+  .opt .emo { font-size: 4.5rem; }
+  .opt.right { outline: 6px solid var(--leaf); }
+  .opt.wrong { animation: shake .4s; outline: 6px solid var(--rose); }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+  /* Spell game */
+  .spell-pic { inline-size: 190px; block-size: 190px; margin: 0 auto; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: #f3f0ff; font-size: 5rem; }
+  .spell-pic img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .slots { direction: ltr; display: flex; justify-content: center; gap: .4rem; margin: 1rem 0; flex-wrap: wrap; }
+  .slot { inline-size: 48px; block-size: 58px; border-bottom: 4px solid var(--muted); font-size: 2rem; font-weight: 800; display: grid; place-items: center; }
+  .slot.space { border: 0; inline-size: 20px; }
+  .letters { direction: ltr; display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+  .letter { inline-size: 56px; block-size: 60px; border-radius: 14px; background: var(--sky); color: #fff; font-size: 1.9rem; font-weight: 800; box-shadow: 0 4px 0 #0002; }
+  .letter:disabled { opacity: .25; }
+
+  /* Parent */
+  .kid-sum { background: var(--card); border-radius: var(--radius); padding: 1rem; margin-block-end: 1rem; box-shadow: 0 4px 0 #0001; }
+  .kid-sum h3 { margin: 0 0 .5rem; font-size: 1.4rem; }
+  .wlist { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .chip { background: #f3f0ff; border-radius: 999px; padding: .15rem .7rem; font-size: .95rem; }
+  .chip.due { background: #ffe5ec; }
+  .note { color: var(--muted); font-size: .95rem; }
+
+  /* Settings + Claude */
+  .field { display: grid; gap: .3rem; margin-block: .6rem; }
+  .field input, .field select { font: inherit; font-size: 1.05rem; padding: .5rem .8rem; border-radius: 12px; border: 2px solid #ddd; background: #fff; min-block-size: var(--target-size); }
+  .field .en, .field input.en { text-align: left; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .ok { color: var(--leaf); font-weight: 800; }
+  .bad { color: var(--rose); font-weight: 800; }
+  .toast { position: fixed; inset-inline: 1rem; bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px)); margin-inline: auto; max-inline-size: 420px; background: var(--grape); color: #fff; border-radius: 999px; padding: .7rem 1.2rem; text-align: center; font-weight: 800; font-size: 1.15rem; z-index: 60; box-shadow: 0 6px 18px #0004; }
+  .story-line { display: block; inline-size: 100%; text-align: start; background: #f6f3ff; border-radius: 14px; padding: .6rem .9rem; margin-block: .45rem; }
+  .story-line .en { display: block; font-size: 1.25rem; font-weight: 700; text-align: left; }
+  .story-line .ar { display: block; color: var(--muted); font-size: 1rem; }
+  #story { max-block-size: 90dvh; overflow: auto; }
+
+  /* Confetti */
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+  .confetti span { position: absolute; top: -10vh; font-size: 2rem; animation: fall 1.8s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(540deg); } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } .opt.wrong { animation: none; } }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen">
+  <div class="logo">
+    <h1>شوف وقول 👀</h1>
+    <p class="en">See &amp; Say</p>
+  </div>
+  <div class="kids">
+    <button class="kid anas" data-kid="anas"><span class="face">🦁</span><span class="name" data-name="anas"></span><span class="meta" data-meta="anas"></span></button>
+    <button class="kid hafsa" data-kid="hafsa"><span class="face">🦋</span><span class="name" data-name="hafsa"></span><span class="meta" data-meta="hafsa"></span></button>
+  </div>
+  <button class="parent-link" id="toParent">صفحة الوالدين</button>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="screen" hidden>
+  <div class="topbar">
+    <button class="back" data-go="home" aria-label="رجوع">➡️</button>
+    <h2 id="hello"></h2>
+    <span class="stars" id="starCount"></span>
+  </div>
+  <div class="tiles" id="tiles">
+    <button class="tile big" data-act="snap"><span class="ico" aria-hidden="true">📷</span><span class="lbl">صوّر وتعلّم</span><span class="sub en">Snap &amp; learn</span></button>
+    <button class="tile" data-act="find"><span class="ico" aria-hidden="true">🔍</span><span class="lbl">ابحث عنه</span><span class="sub en">Find it!</span></button>
+    <button class="tile" data-act="listen"><span class="ico" aria-hidden="true">👂</span><span class="lbl">اسمع واختر</span><span class="sub en">Listen &amp; choose</span></button>
+    <button class="tile" data-act="spell" data-only="anas"><span class="ico" aria-hidden="true">🔤</span><span class="lbl">تهجّى الكلمة</span><span class="sub en">Spell it</span></button>
+    <button class="tile" data-act="treasure"><span class="ico" aria-hidden="true">🎁</span><span class="lbl">كنزي</span><span class="sub en">My words</span></button>
+  </div>
+</section>
+
+<!-- CAMERA -->
+<section id="cam" class="cam" hidden>
+  <div class="cam-view" id="camView">
+    <video id="video" playsinline muted autoplay></video>
+    <img class="still" id="still" alt="" hidden>
+    <canvas class="overlay" id="overlay"></canvas>
+    <div class="cam-top">
+      <button class="back" id="camBack" aria-label="رجوع">➡️</button>
+      <div class="target" id="target" hidden>
+        <span class="en" id="targetText"></span>
+        <button id="targetSay" aria-label="اسمع">🔊</button>
+      </div>
+    </div>
+    <div class="cam-msg" id="camMsg"></div>
+    <div class="loading" id="loading">⏳ لحظة… نجهّز العين الذكية</div>
+  </div>
+  <div class="cam-bar">
+    <button class="side-btn" id="flip" aria-label="تبديل الكاميرا">🔄</button>
+    <button class="shutter" id="shutter" aria-label="صوّر">📸</button>
+    <label class="side-btn" aria-label="اختر صورة" style="display:grid;place-items:center">🖼️<input type="file" accept="image/*" id="upload"></label>
+  </div>
+</section>
+
+<!-- TREASURE -->
+<section id="treasure" class="screen" hidden>
+  <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع">➡️</button><h2>كنزي 🎁</h2><span class="stars" id="wordCount"></span></div>
+  <div class="row" style="margin-block:0 1rem"><button class="btn" id="storyBtn" hidden>📖 قصة من كلماتي</button></div>
+  <div class="grid" id="treasureGrid"></div>
+</section>
+
+<!-- LISTEN -->
+<section id="listen" class="screen" hidden>
+  <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع">➡️</button><h2>اسمع واختر 👂</h2><span class="stars" data-stars></span></div>
+  <div class="prompt"><button class="speak-big" id="listenSay" aria-label="اسمع الكلمة">🔊</button></div>
+  <div class="opts" id="opts"></div>
+</section>
+
+<!-- SPELL -->
+<section id="spell" class="screen" hidden>
+  <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع">➡️</button><h2>تهجّى الكلمة 🔤</h2><span class="stars" data-stars></span></div>
+  <div class="spell-pic" id="spellPic"></div>
+  <div class="prompt" style="margin-top:.6rem"><button class="btn alt" id="spellSay">🔊 اسمع</button> <button class="btn alt" id="spellUndo">⌫ امسح</button></div>
+  <div class="slots" id="slots"></div>
+  <div class="letters" id="letters"></div>
+</section>
+
+<!-- PARENT -->
+<section id="parent" class="screen" hidden>
+  <div class="topbar"><button class="back" data-go="home" aria-label="رجوع">➡️</button><h2>صفحة الوالدين</h2></div>
+  <div id="parentBody"></div>
+  <p class="note">التقدّم والصور محفوظة في هذا الهاتف فقط. الكلمات الوردية موعد مراجعتها اليوم.</p>
+
+  <div class="kid-sum">
+    <h3>👨‍👧‍👦 أسماء الأطفال</h3>
+    <p class="note">تُحفظ في هذا الهاتف فقط، ولا تظهر في الكود المنشور. الاسم الإنجليزي ليُنطق صحيحاً.</p>
+    <div class="two">
+      <label class="field">🦁 الكبير (عربي)<input id="nmAnas" autocomplete="off"></label>
+      <label class="field">بالإنجليزية<input id="nmAnasEn" class="en" dir="ltr" autocomplete="off"></label>
+      <label class="field">🦋 الصغيرة (عربي)<input id="nmHafsa" autocomplete="off"></label>
+      <label class="field">بالإنجليزية<input id="nmHafsaEn" class="en" dir="ltr" autocomplete="off"></label>
+    </div>
+    <div class="row"><button class="btn" id="saveNames">حفظ الأسماء</button></div>
+  </div>
+
+  <div class="kid-sum">
+    <h3>🧠 ذكاء Claude</h3>
+    <p class="note">ألصق مفتاح API من console.anthropic.com. يُحفظ في هذا الهاتف فقط ويُرسل إلى Anthropic وحدها، ولا يدخل في الكود. ضع حدّ إنفاق شهرياً في حسابك هناك.</p>
+    <label class="field">مفتاح API<input id="apiKey" type="password" class="en" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></label>
+    <label class="field">النموذج
+      <select id="model">
+        <option value="claude-opus-5-5">Opus 5.5 — الأدق (نحو 1 سنت للصورة)</option>
+        <option value="claude-haiku-5-5">Haiku 5.5 — الأرخص (أقل بكثير)</option>
+      </select>
+    </label>
+    <div class="row">
+      <button class="btn" id="saveKey">حفظ واختبار</button>
+      <button class="btn alt" id="delKey">حذف المفتاح</button>
+    </div>
+    <p id="keyStatus" class="note" aria-live="polite"></p>
+  </div>
+  <div class="row"><button class="btn warn" id="resetBtn">مسح كل التقدّم</button></div>
+</section>
+
+<!-- RESULT DIALOG -->
+<dialog id="result" aria-label="الكلمة">
+  <div id="resBadge"></div>
+  <img class="res-pic" id="resPic" alt="">
+  <div class="res-word en" id="resWord"></div>
+  <div class="res-ar" id="resAr"></div>
+  <div class="res-sentence en" id="resSentence"></div>
+  <div class="res-spell en" id="resSpell"></div>
+  <form method="dialog" class="row">
+    <button type="button" class="btn alt" id="resSay">🔊 مرة أخرى</button>
+    <button class="btn" value="ok" autofocus>👍 يا سلام</button>
+    <button type="button" class="btn alt" id="resAsk" hidden>🧠 ليس هذا؟</button>
+  </form>
+</dialog>
+
+<dialog id="story" aria-labelledby="storyTitle">
+  <h1 id="storyTitle" class="en" style="font-size:1.6rem;color:var(--grape)"></h1>
+  <div id="storyBody"></div>
+  <form method="dialog" class="row">
+    <button type="button" class="btn alt" id="storyRead">🔊 اقرأ القصة</button>
+    <button class="btn" value="ok" autofocus>👍 انتهينا</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<dialog id="confirmReset" aria-labelledby="crTitle">
+  <h1 id="crTitle" style="font-size:1.5rem">مسح كل التقدّم؟</h1>
+  <p>ستُحذف كلمات الطفلين ونجومهما وصورهما من هذا الهاتف، ولا يمكن استرجاعها. الأسماء والمفتاح يبقيان.</p>
+  <form method="dialog" class="row">
+    <button class="btn alt" value="cancel" autofocus>لا، تراجع</button>
+    <button class="btn warn" value="reset">نعم، امسح</button>
+  </form>
+</dialog>
+
+<div class="confetti" id="confetti"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+// ---------- Vocabulary: COCO class -> [english, arabic, emoji, kind] ----------
+// kind: "a" / "an" / "pl" (plural: these are) / "u" (uncountable)
+const W = {
+  "person":["person","شخص","🧑","a"], "bicycle":["bicycle","دراجة","🚲","a"], "car":["car","سيارة","🚗","a"],
+  "motorcycle":["motorcycle","دراجة نارية","🏍️","a"], "airplane":["airplane","طائرة","✈️","an"], "bus":["bus","حافلة","🚌","a"],
+  "train":["train","قطار","🚆","a"], "truck":["truck","شاحنة","🚚","a"], "boat":["boat","قارب","⛵","a"],
+  "traffic light":["traffic light","إشارة المرور","🚦","a"], "fire hydrant":["fire hydrant","صنبور الإطفاء","🚒","a"],
+  "stop sign":["stop sign","إشارة قف","🛑","a"], "parking meter":["parking meter","عدّاد الموقف","🅿️","a"],
+  "bench":["bench","مقعد","🪑","a"], "bird":["bird","طائر","🐦","a"], "cat":["cat","قطة","🐱","a"], "dog":["dog","كلب","🐶","a"],
+  "horse":["horse","حصان","🐴","a"], "sheep":["sheep","خروف","🐑","a"], "cow":["cow","بقرة","🐄","a"],
+  "elephant":["elephant","فيل","🐘","an"], "bear":["bear","دب","🐻","a"], "zebra":["zebra","حمار وحشي","🦓","a"],
+  "giraffe":["giraffe","زرافة","🦒","a"], "backpack":["backpack","محفظة الظهر","🎒","a"], "umbrella":["umbrella","مظلة","☂️","an"],
+  "handbag":["handbag","حقيبة يد","👜","a"], "tie":["tie","ربطة عنق","👔","a"], "suitcase":["suitcase","حقيبة سفر","🧳","a"],
+  "frisbee":["frisbee","صحن طائر","🥏","a"], "skis":["skis","زلاجات","🎿","pl"], "snowboard":["snowboard","لوح التزلج","🏂","a"],
+  "sports ball":["ball","كرة","⚽","a"], "kite":["kite","طائرة ورقية","🪁","a"], "baseball bat":["bat","مضرب","🏏","a"],
+  "baseball glove":["glove","قفاز","🧤","a"], "skateboard":["skateboard","لوح التزلج بالعجلات","🛹","a"],
+  "surfboard":["surfboard","لوح ركوب الأمواج","🏄","a"], "tennis racket":["racket","مضرب التنس","🎾","a"],
+  "bottle":["bottle","قارورة","🧴","a"], "wine glass":["glass","كأس","🥛","a"], "cup":["cup","كوب","☕","a"],
+  "fork":["fork","شوكة","🍴","a"], "knife":["knife","سكين","🔪","a"], "spoon":["spoon","ملعقة","🥄","a"],
+  "bowl":["bowl","صحن عميق","🥣","a"], "banana":["banana","موزة","🍌","a"], "apple":["apple","تفاحة","🍎","an"],
+  "sandwich":["sandwich","شطيرة","🥪","a"], "orange":["orange","برتقالة","🍊","an"], "broccoli":["broccoli","بروكلي","🥦","u"],
+  "carrot":["carrot","جزرة","🥕","a"], "hot dog":["hot dog","نقانق","🌭","a"], "pizza":["pizza","بيتزا","🍕","a"],
+  "donut":["donut","دونات","🍩","a"], "cake":["cake","كعكة","🎂","a"], "chair":["chair","كرسي","🪑","a"],
+  "couch":["sofa","أريكة","🛋️","a"], "potted plant":["plant","نبتة","🪴","a"], "bed":["bed","سرير","🛏️","a"],
+  "dining table":["table","طاولة","🍽️","a"], "toilet":["toilet","مرحاض","🚽","a"], "tv":["TV","تلفاز","📺","a"],
+  "laptop":["laptop","حاسوب محمول","💻","a"], "mouse":["mouse","فأرة الحاسوب","🖱️","a"], "remote":["remote","جهاز التحكم","🎛️","a"],
+  "keyboard":["keyboard","لوحة المفاتيح","⌨️","a"], "cell phone":["phone","هاتف","📱","a"], "microwave":["microwave","ميكروويف","♨️","a"],
+  "oven":["oven","فرن","🔥","an"], "toaster":["toaster","محمصة الخبز","🍞","a"], "sink":["sink","مغسلة","🚰","a"],
+  "refrigerator":["fridge","ثلاجة","🧊","a"], "book":["book","كتاب","📖","a"], "clock":["clock","ساعة","🕐","a"],
+  "vase":["vase","مزهرية","🏺","a"], "scissors":["scissors","مقص","✂️","pl"], "teddy bear":["teddy bear","دبدوب","🧸","a"],
+  "hair drier":["hair dryer","مجفف الشعر","💨","a"], "toothbrush":["toothbrush","فرشاة الأسنان","🪥","a"]
+};
+// Things a child can safely find at home
+const FIND_SAFE = ["cup","bottle","spoon","bowl","banana","apple","orange","chair","couch","bed","dining table","tv","laptop","remote","cell phone","book","clock","teddy bear","toothbrush","backpack","sports ball","potted plant","keyboard","mouse","refrigerator","umbrella"];
+const FIND_EXTRA = ["fork","toaster","microwave","vase","suitcase","handbag","sink","carrot"];
+const STARTER = ["cup","sports ball","book","chair","apple","banana","spoon","clock","teddy bear","bed"];
+const DAY = 864e5, INTERVALS = [0, 1, 3, 7, 14, 30];
+
+// Profile keys stay "anas"/"hafsa" internally; the real names live only on the phone (see Names below)
+const KIDS = {
+  anas:  { face: "🦁", rate: 0.9,  little: false, level: "a 10-year-old in 5th grade of primary school (beginner English, can read)", find: [...FIND_SAFE, ...FIND_EXTRA] },
+  hafsa: { face: "🦋", rate: 0.75, little: true,  level: "a 5-year-old in preschool who cannot read yet", find: FIND_SAFE }
+};
+
+// ---------- Storage ----------
+const KEY = "seeAndSay.v1", NAMES_KEY = "seeAndSay.names", API_KEY = "seeAndSay.apiKey", MODEL_KEY = "seeAndSay.model";
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.kids) { d.custom ||= {}; return d; } } catch {}
+  return { kids: { anas: { stars: 0, words: {} }, hafsa: { stars: 0, words: {} } }, custom: {} };
+}
+let DB = load();
+// Vocabulary lookup: built-in detector words, then words Claude taught us
+const V = c => W[c] || DB.custom[c] || ["?", "?", "❓", "a"];
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch]);
+
+// ---------- Names (stored on the device, never in the code) ----------
+function names() {
+  try { const n = JSON.parse(localStorage.getItem(NAMES_KEY)); if (n) return n; } catch {}
+  return { anas: { ar: "البطل", en: "champion" }, hafsa: { ar: "الأميرة", en: "princess" } };
+}
+const kidName = k => names()[k].ar, kidNameEn = k => names()[k].en;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch { // storage full: drop the oldest photos, keep the words
+    for (const k of Object.values(DB.kids)) for (const w of Object.values(k.words)) w.thumb = null;
+    localStorage.setItem(KEY, JSON.stringify(DB));
+  }
+}
+let kid = null; // "anas" | "hafsa"
+const me = () => DB.kids[kid];
+
+// ---------- Speech ----------
+let voices = [];
+function loadVoices() { voices = speechSynthesis.getVoices(); }
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
+function pickVoice(lang) {
+  const pref = lang === "en" ? ["en-US", "en-GB", "en"] : ["ar"];
+  for (const p of pref) { const v = voices.find(v => v.lang.replace("_", "-").startsWith(p)); if (v) return v; }
+  return null;
+}
+function say(text, lang = "en", { rate, queue = false } = {}) {
+  if (!("speechSynthesis" in window)) return;
+  if (!queue) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice(lang);
+  if (v) u.voice = v; else if (lang === "ar") return; // no Arabic voice: stay silent rather than mispronounce
+  u.lang = v ? v.lang : (lang === "en" ? "en-US" : "ar");
+  u.rate = rate ?? (kid ? KIDS[kid].rate : 0.9);
+  speechSynthesis.speak(u);
+}
+function sentence(cls) {
+  const [en, , , k, sLittle, sBig] = V(cls);
+  const custom = kid && KIDS[kid].little ? sLittle : sBig;
+  if (custom) return custom;
+  if (k === "pl") return `These are ${en}.`;
+  if (k === "u") return `This is ${en}.`;
+  return `This is ${k} ${en}.`;
+}
+function sayWord(cls, full = true) {
+  const [en, ar] = V(cls);
+  say(en);
+  if (!full) return;
+  if (KIDS[kid].little) { say(ar, "ar", { queue: true, rate: 0.9 }); say(en, "en", { queue: true }); }
+  say(sentence(cls), "en", { queue: true });
+}
+
+// ---------- Sound + confetti ----------
+let actx;
+function beep(good = true) {
+  try {
+    actx ||= new AudioContext();
+    const notes = good ? [523, 659, 784] : [300, 220];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; o.type = "triangle";
+      g.gain.setValueAtTime(0.18, actx.currentTime + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + i * 0.12 + 0.25);
+      o.connect(g).connect(actx.destination); o.start(actx.currentTime + i * 0.12); o.stop(actx.currentTime + i * 0.12 + 0.3);
+    });
+  } catch {}
+}
+function party(n = 24) {
+  const box = document.getElementById("confetti");
+  const bits = ["⭐", "🎉", "✨", "🌟", "🎈"];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span");
+    s.textContent = bits[i % bits.length];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDelay = Math.random() * 0.5 + "s";
+    box.append(s); setTimeout(() => s.remove(), 2600);
+  }
+}
+function addStars(n) { me().stars += n; save(); refreshStars(); }
+function refreshStars() {
+  const t = `⭐ ${me().stars}`;
+  document.getElementById("starCount").textContent = t;
+  document.querySelectorAll("[data-stars]").forEach(e => e.textContent = t);
+}
+
+// ---------- Navigation ----------
+const screens = ["home", "menu", "cam", "treasure", "listen", "spell", "parent"];
+function go(id) {
+  if (id !== "cam") stopCamera();
+  screens.forEach(s => document.getElementById(s).hidden = s !== id);
+  window.scrollTo(0, 0);
+  if (id === "home") renderHome();
+}
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+function renderHome() {
+  for (const k of Object.keys(KIDS)) {
+    document.querySelector(`[data-name="${k}"]`).textContent = kidName(k);
+    const n = Object.keys(DB.kids[k].words).length;
+    document.querySelector(`[data-meta="${k}"]`).textContent = `⭐ ${DB.kids[k].stars} · ${n} كلمة`;
+  }
+}
+document.querySelectorAll("[data-kid]").forEach(b => b.addEventListener("click", () => {
+  kid = b.dataset.kid;
+  const K = KIDS[kid];
+  document.getElementById("hello").textContent = `${K.face} أهلاً ${kidName(kid)}`;
+  document.getElementById("menu").classList.toggle("little", K.little);
+  document.querySelectorAll("[data-only]").forEach(t => t.hidden = t.dataset.only !== kid);
+  refreshStars();
+  go("menu");
+  say(`Hello ${kidNameEn(kid)}!`);
+}));
+document.getElementById("tiles").addEventListener("click", e => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  ({ snap: () => openCam("snap"), find: () => openCam("find"), listen: startListen, spell: startSpell, treasure: renderTreasure })[t.dataset.act]();
+});
+
+// ---------- Detector ----------
+let model = null, modelLoading = null;
+function getModel() {
+  modelLoading ||= cocoSsd.load({ base: "lite_mobilenet_v2" }).then(m => (model = m));
+  return modelLoading;
+}
+
+// ---------- Camera ----------
+const video = document.getElementById("video"), overlay = document.getElementById("overlay"), still = document.getElementById("still");
+const ctx = overlay.getContext("2d");
+let stream = null, mode = "snap", facing = "environment", running = false, lastPreds = [], findTarget = null, findLock = false;
+
+async function openCam(m) {
+  mode = m; go("cam");
+  still.hidden = true; video.hidden = false;
+  lastPreds = []; ctx.clearRect(0, 0, overlay.width, overlay.height);
+  document.getElementById("target").hidden = mode !== "find";
+  document.getElementById("shutter").hidden = mode === "find";
+  msg(mode === "find" ? "وجّه الكاميرا نحو الشيء المطلوب" : (KIDS[kid].little ? "👆 المسي الشيء أو الزر" : "وجّه الكاميرا نحو شيء ثم اضغط 📸"));
+  const loading = document.getElementById("loading"); loading.hidden = false;
+  if (mode === "find") newTarget();
+  try {
+    await Promise.all([getModel(), startCamera()]);
+    loading.hidden = true;
+    running = true; loop();
+  } catch (err) {
+    console.warn(err);
+    loading.hidden = false;
+    loading.textContent = model ? "📷 لم نستطع فتح الكاميرا. اسمح للمتصفح باستعمالها، أو اختر صورة من زر 🖼️" : "⚠️ لم يتحمّل الذكاء. تأكد من الإنترنت ثم حاول مرة أخرى.";
+    if (model) setTimeout(() => (loading.hidden = true), 3500);
+  }
+}
+async function startCamera() {
+  stopCamera();
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  video.srcObject = stream; await video.play();
+}
+function stopCamera() {
+  running = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+}
+document.getElementById("camBack").addEventListener("click", () => go("menu"));
+document.getElementById("flip").addEventListener("click", async () => {
+  facing = facing === "environment" ? "user" : "environment";
+  try { await startCamera(); still.hidden = true; video.hidden = false; running = true; loop(); } catch {}
+});
+function msg(t) { document.getElementById("camMsg").textContent = t; }
+
+// map source coords -> overlay (object-fit: cover for video, contain for still)
+function geom() {
+  const src = still.hidden ? video : still;
+  const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
+  const cw = overlay.clientWidth, ch = overlay.clientHeight;
+  const s = still.hidden ? Math.max(cw / sw, ch / sh) : Math.min(cw / sw, ch / sh);
+  return { src, sw, sh, cw, ch, s, ox: (cw - sw * s) / 2, oy: (ch - sh * s) / 2 };
+}
+function draw(preds) {
+  const g = geom(); const dpr = devicePixelRatio || 1;
+  overlay.width = g.cw * dpr; overlay.height = g.ch * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, g.cw, g.ch);
+  for (const p of preds) {
+    const [x, y, w, h] = p.bbox; const X = x * g.s + g.ox, Y = y * g.s + g.oy, Wd = w * g.s, H = h * g.s;
+    const hit = mode === "find" && p.class === findTarget;
+    ctx.lineWidth = 5; ctx.strokeStyle = hit ? "#2a9d8f" : "#ffb703";
+    ctx.beginPath(); ctx.roundRect(X, Y, Wd, H, 14); ctx.stroke();
+    if (mode !== "find") {
+      const label = `${W[p.class][2]} ${W[p.class][0]}`;
+      ctx.font = "800 22px 'Baloo Bhaijaan 2', sans-serif";
+      const tw = ctx.measureText(label).width + 20;
+      ctx.fillStyle = "#ffb703"; ctx.beginPath(); ctx.roundRect(X, Math.max(0, Y - 36), tw, 34, 10); ctx.fill();
+      ctx.fillStyle = "#2b2d42"; ctx.direction = "ltr"; ctx.fillText(label, X + 10, Math.max(0, Y - 36) + 25);
+    }
+  }
+}
+async function loop() {
+  if (!running || !model || video.readyState < 2) { if (running) requestAnimationFrame(loop); return; }
+  try {
+    lastPreds = (await model.detect(video, 6, 0.5)).filter(p => W[p.class]);
+    if (!running) return;
+    draw(lastPreds);
+    if (mode === "find" && !findLock) {
+      const hit = lastPreds.find(p => p.class === findTarget && p.score > 0.55);
+      if (hit) found(hit);
+    }
+  } catch (e) { console.warn(e); }
+  setTimeout(() => running && requestAnimationFrame(loop), 120);
+}
+// choose the best object: tapped one, else biggest & most central (people last)
+function choose(preds, tap) {
+  if (!preds.length) return null;
+  if (tap) {
+    const g = geom();
+    const inside = preds.filter(p => { const [x, y, w, h] = p.bbox; const X = x * g.s + g.ox, Y = y * g.s + g.oy; return tap.x >= X && tap.x <= X + w * g.s && tap.y >= Y && tap.y <= Y + h * g.s; });
+    if (inside.length) return inside.sort((a, b) => a.bbox[2] * a.bbox[3] - b.bbox[2] * b.bbox[3])[0];
+  }
+  const g = geom();
+  const score = p => { const [x, y, w, h] = p.bbox; const cx = (x + w / 2) / g.sw - .5, cy = (y + h / 2) / g.sh - .5; return p.score * (1 - Math.hypot(cx, cy)) * (p.class === "person" ? 0.3 : 1) * Math.sqrt(w * h / (g.sw * g.sh) + .05); };
+  return [...preds].sort((a, b) => score(b) - score(a))[0];
+}
+function thumbOf(src, bbox) {
+  const [x, y, w, h] = bbox; const pad = 0.12;
+  const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
+  const side = Math.max(w, h) * (1 + pad * 2);
+  const sx = Math.max(0, Math.min(sw - side, x + w / 2 - side / 2)), sy = Math.max(0, Math.min(sh - side, y + h / 2 - side / 2));
+  const c = document.createElement("canvas"); c.width = c.height = 220;
+  c.getContext("2d").drawImage(src, sx, sy, Math.min(side, sw), Math.min(side, sh), 0, 0, 220, 220);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+async function capture(tap) {
+  if (!model) return;
+  const src = still.hidden ? video : still;
+  const preds = still.hidden ? lastPreds : (await model.detect(still, 6, 0.45)).filter(p => W[p.class]);
+  const p = choose(preds, tap);
+  lastShot = { frame: frameOf(src), thumb: p ? thumbOf(src, p.bbox) : centerThumb(src) };
+  if (!p) {
+    if (hasKey()) return askClaude(lastShot);
+    msg("🤔 لم أعرفه… جرّب شيئاً آخر أو اقترب قليلاً"); say("Hmm, try again!"); beep(false); return;
+  }
+  learn(p.class, lastShot.thumb);
+}
+// whole picture, small enough to send to Claude cheaply
+function frameOf(src) {
+  const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
+  const s = Math.min(1, 768 / Math.max(sw, sh));
+  const c = document.createElement("canvas"); c.width = Math.round(sw * s); c.height = Math.round(sh * s);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.75);
+}
+function centerThumb(src) {
+  const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
+  const side = Math.min(sw, sh) * 0.7;
+  return thumbOf(src, [(sw - side) / 2, (sh - side) / 2, side, side]);
+}
+let lastShot = null;
+document.getElementById("shutter").addEventListener("click", () => capture());
+overlay.addEventListener("click", e => { if (mode === "snap") { const r = overlay.getBoundingClientRect(); capture({ x: e.clientX - r.left, y: e.clientY - r.top }); } });
+document.getElementById("upload").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  running = false; stopCamera();
+  still.src = URL.createObjectURL(f); await still.decode();
+  still.hidden = false; video.hidden = true;
+  document.getElementById("loading").textContent = "⏳ لحظة…";
+  await getModel(); document.getElementById("loading").hidden = true;
+  const preds = (await model.detect(still, 6, 0.45)).filter(p => W[p.class]);
+  draw(preds);
+  if (mode === "find") { const hit = preds.find(p => p.class === findTarget); hit ? found(hit) : (msg("ليس هو… جرّب مرة أخرى"), beep(false)); }
+  else await capture();
+  e.target.value = "";
+});
+
+// ---------- Learn a word ----------
+function learn(cls, thumb) {
+  const words = me().words; const isNew = !words[cls]; const now = Date.now();
+  if (isNew) { words[cls] = { first: now, seen: 1, level: 1, due: now + DAY, thumb }; addStars(1); }
+  else { words[cls].seen++; if (thumb) words[cls].thumb = thumb; }
+  save();
+  showResult(cls, thumb || words[cls].thumb, isNew);
+}
+function showResult(cls, thumb, isNew) {
+  const [en, ar, emo] = V(cls);
+  document.getElementById("resAsk").hidden = !(hasKey() && W[cls] && lastShot && mode === "snap");
+  document.getElementById("resBadge").innerHTML = isNew ? '<span class="badge">⭐ كلمة جديدة!</span>' : '<span class="badge" style="background:#e9f5f2">👏 تعرفها!</span>';
+  const pic = document.getElementById("resPic");
+  if (thumb) { pic.src = thumb; pic.hidden = false; } else pic.hidden = true;
+  document.getElementById("resWord").textContent = `${emo} ${en}`;
+  document.getElementById("resAr").textContent = ar;
+  document.getElementById("resSentence").textContent = sentence(cls);
+  document.getElementById("resSpell").textContent = KIDS[kid].little ? "" : en.toUpperCase().split("").join(" ").replace(/   /g, "  ·  ");
+  document.getElementById("resSay").onclick = () => { sayWord(cls); if (!KIDS[kid].little) say(en.split("").filter(c => c !== " ").join(", "), "en", { queue: true, rate: 0.8 }); };
+  document.getElementById("result").showModal();
+  if (isNew) { party(); beep(true); }
+  sayWord(cls);
+}
+
+// ---------- Claude (optional, with the parent's own API key) ----------
+const hasKey = () => !!localStorage.getItem(API_KEY);
+const modelId = () => localStorage.getItem(MODEL_KEY) || "claude-opus-5-5";
+let AnthropicSDK = null;
+async function claudeClient() {
+  AnthropicSDK ||= (await import("https://esm.sh/@anthropic-ai/sdk")).default;
+  // The key belongs to the parent and stays on this phone; the page has no server of its own.
+  return new AnthropicSDK({ apiKey: localStorage.getItem(API_KEY), dangerouslyAllowBrowser: true });
+}
+// One JSON answer from Claude. Opus gets the server-side refusal fallback; Haiku has none.
+async function claudeJSON({ system, content, schema }) {
+  const client = await claudeClient();
+  const model = modelId();
+  const params = {
+    model, max_tokens: 16000, system,
+    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    messages: [{ role: "user", content }]
+  };
+  const res = model.startsWith("claude-opus")
+    ? await client.beta.messages.create({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" })
+    : await client.messages.create(params);
+  if (res.stop_reason === "refusal") throw new Error("refusal");
+  const text = res.content.filter(b => b.type === "text").map(b => b.text).join("");
+  return JSON.parse(text);
+}
+function toast(t) { const e = document.getElementById("toast"); e.textContent = t; e.hidden = !t; }
+function claudeError(err) {
+  console.warn(err);
+  const s = err && err.status;
+  const t = s === 401 ? "🔑 المفتاح غير صحيح. راجع صفحة الوالدين"
+    : s === 429 ? "⏳ طلبات كثيرة، انتظر دقيقة"
+    : s === 400 && /credit|billing/i.test(err.message || "") ? "💳 الرصيد في حساب Anthropic نفد"
+    : "🌐 لم يرد Claude. تأكد من الإنترنت";
+  toast(t); setTimeout(() => toast(""), 3500);
+}
+
+const WORD_SCHEMA = {
+  type: "object", additionalProperties: false,
+  required: ["found", "en", "ar", "emoji", "kind", "sentence_little", "sentence_big", "safe"],
+  properties: {
+    found: { type: "boolean" }, en: { type: "string" }, ar: { type: "string" }, emoji: { type: "string" },
+    kind: { type: "string", enum: ["a", "an", "pl", "u"] },
+    sentence_little: { type: "string" }, sentence_big: { type: "string" }, safe: { type: "boolean" }
+  }
+};
+let asking = false;
+async function askClaude(shot) {
+  if (asking) return; asking = true;
+  document.getElementById("result").close();
+  toast("🧠 Claude يتأمّل الصورة…");
+  try {
+    const r = await claudeJSON({
+      system: "You help Arabic-speaking children in Algeria learn English words by photographing things at home. Look at the photo and name the ONE main object the child is pointing the camera at.",
+      content: [
+        { type: "image", source: { type: "base64", media_type: "image/jpeg", data: shot.frame.split(",")[1] } },
+        { type: "text", text: `Name the main object in this photo.
+- en: the everyday English noun a child would learn (lowercase, singular unless it is always plural like "scissors"). No brand names.
+- ar: the same word in simple Modern Standard Arabic.
+- emoji: one emoji that fits.
+- kind: "a" or "an" for countable nouns, "pl" for always-plural nouns, "u" for uncountable.
+- sentence_little: 3 to 5 very simple English words for a 5-year-old, e.g. "A red cup."
+- sentence_big: one simple English sentence (max 12 words) for a 10-year-old beginner, about the object as it appears in the photo.
+- safe: false if the object is dangerous or not appropriate to teach young children.
+- found: false if no clear object is visible (then leave the other strings empty).` }
+      ],
+      schema: WORD_SCHEMA
+    });
+    toast("");
+    if (!r.found || !r.en || !r.safe) { msg("🤔 لم يتّضح الشيء… جرّب صورة أقرب"); say("Hmm, try again!"); beep(false); return; }
+    const en = r.en.trim().toLowerCase().slice(0, 40);
+    const cocoMatch = Object.keys(W).find(c => W[c][0] === en);
+    const cls = cocoMatch || "c:" + en;
+    if (!cocoMatch) DB.custom[cls] = [en, r.ar.slice(0, 40), r.emoji.slice(0, 8) || "✨", r.kind, r.sentence_little.slice(0, 80), r.sentence_big.slice(0, 120)];
+    learn(cls, shot.thumb);
+  } catch (err) { claudeError(err); }
+  finally { asking = false; }
+}
+document.getElementById("resAsk").addEventListener("click", () => lastShot && askClaude(lastShot));
+
+// ---------- Story from my words ----------
+const STORY_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["title", "lines"],
+  properties: {
+    title: { type: "string" },
+    lines: { type: "array", items: { type: "object", additionalProperties: false, required: ["en", "ar"], properties: { en: { type: "string" }, ar: { type: "string" } } } }
+  }
+};
+let storyLines = [];
+async function makeStory() {
+  const words = Object.entries(me().words).sort((a, b) => b[1].first - a[1].first).slice(0, 6).map(([c]) => V(c)[0]);
+  toast("🧠 Claude يكتب قصتك…");
+  try {
+    const r = await claudeJSON({
+      system: "You write tiny, warm, funny bedtime stories in English for Arabic-speaking children who are learning English. Stories are safe, gentle and happy.",
+      content: `Write a story for ${KIDS[kid].level}. The hero is called ${kidNameEn(kid)}.
+Use ALL of these English words: ${words.join(", ")}.
+${KIDS[kid].little ? "Use 4 very short lines of 3 to 6 easy words each." : "Use 6 short lines, each one simple sentence of at most 12 words, present simple tense."}
+For each line give "en" (the English) and "ar" (its Arabic translation in simple Modern Standard Arabic). Give a short English title.`,
+      schema: STORY_SCHEMA
+    });
+    toast("");
+    storyLines = r.lines.slice(0, 8);
+    document.getElementById("storyTitle").textContent = r.title;
+    const body = document.getElementById("storyBody"); body.replaceChildren();
+    for (const l of storyLines) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "story-line";
+      const en = document.createElement("span"); en.className = "en"; en.textContent = l.en;
+      const ar = document.createElement("span"); ar.className = "ar"; ar.textContent = l.ar;
+      b.append(en, ar); b.addEventListener("click", () => say(l.en)); body.append(b);
+    }
+    document.getElementById("story").showModal();
+    readStory();
+  } catch (err) { claudeError(err); }
+}
+function readStory() { speechSynthesis.cancel(); storyLines.forEach(l => say(l.en, "en", { queue: true })); }
+document.getElementById("storyBtn").addEventListener("click", makeStory);
+document.getElementById("storyRead").addEventListener("click", readStory);
+
+// ---------- Find it ----------
+function newTarget() {
+  const list = KIDS[kid].find; let t;
+  do { t = list[Math.floor(Math.random() * list.length)]; } while (t === findTarget && list.length > 1);
+  findTarget = t; findLock = false;
+  const [en, , emo] = W[t];
+  document.getElementById("targetText").textContent = KIDS[kid].little ? `${emo} ${en}` : `Find ${W[t][3] === "pl" ? "the" : W[t][3]} ${en}!`;
+  setTimeout(() => say(`Find ${W[t][3] === "pl" || W[t][3] === "u" ? "the" : W[t][3]} ${en}!`), 300);
+}
+document.getElementById("targetSay").addEventListener("click", () => say(`Find the ${W[findTarget][0]}!`));
+function found(p) {
+  findLock = true;
+  const src = still.hidden ? video : still;
+  addStars(2); beep(true); party(30);
+  msg("🎉 أحسنت! وجدته");
+  learn(p.class, thumbOf(src, p.bbox));
+  say(`Great job! You found the ${W[p.class][0]}!`, "en", { queue: true });
+  document.getElementById("result").addEventListener("close", () => {
+    if (mode !== "find" || document.getElementById("cam").hidden) return;
+    if (!still.hidden) { still.hidden = true; video.hidden = false; startCamera().then(() => { running = true; loop(); }).catch(() => {}); }
+    newTarget(); msg("وجّه الكاميرا نحو الشيء المطلوب");
+  }, { once: true });
+}
+
+// ---------- Treasure ----------
+function renderTreasure() {
+  go("treasure");
+  const words = Object.entries(me().words).sort((a, b) => b[1].first - a[1].first);
+  document.getElementById("wordCount").textContent = `${words.length} 🎁`;
+  document.getElementById("storyBtn").hidden = !(hasKey() && words.length >= 2);
+  const grid = document.getElementById("treasureGrid"); grid.replaceChildren();
+  if (!words.length) { grid.innerHTML = '<p class="empty">📷 صوّر أول شيء لتبدأ كنزك!</p>'; return; }
+  for (const [cls, w] of words) {
+    const b = document.createElement("button"); b.className = "card";
+    b.innerHTML = (w.thumb ? `<img alt="" src="${w.thumb}">` : `<span class="emo">${esc(V(cls)[2])}</span>`) + `<div class="w en">${esc(V(cls)[0])}</div><div class="a">${esc(V(cls)[1])}</div>`;
+    b.addEventListener("click", () => sayWord(cls));
+    grid.append(b);
+  }
+}
+
+// ---------- Spaced review pool ----------
+function pool() {
+  const learned = Object.keys(me().words);
+  const all = [...new Set([...learned, ...STARTER])];
+  return { learned, all };
+}
+function pickTarget() {
+  const { learned, all } = pool(); const now = Date.now();
+  const due = learned.filter(c => me().words[c].due <= now);
+  const src = due.length ? due : (learned.length >= 2 ? learned : all);
+  return src[Math.floor(Math.random() * src.length)];
+}
+function review(cls, ok) {
+  const w = me().words[cls]; if (!w) return;
+  if (ok) { w.level = Math.min(w.level + 1, INTERVALS.length - 1); w.due = Date.now() + INTERVALS[w.level] * DAY; }
+  else { w.level = 1; w.due = Date.now() + DAY; }
+  save();
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function picHTML(cls) { const w = me().words[cls]; return w && w.thumb ? `<img alt="" src="${w.thumb}">` : `<span class="emo">${esc(V(cls)[2])}</span>`; }
+
+// ---------- Listen & choose ----------
+let lTarget = null, lMiss = false;
+function startListen() { go("listen"); refreshStars(); nextListen(); }
+function nextListen() {
+  const { all } = pool();
+  lTarget = pickTarget(); lMiss = false;
+  const others = shuffle(all.filter(c => c !== lTarget)).slice(0, 3);
+  while (others.length < 3) { const c = STARTER[Math.floor(Math.random() * STARTER.length)]; if (c !== lTarget && !others.includes(c)) others.push(c); }
+  const box = document.getElementById("opts"); box.replaceChildren();
+  for (const c of shuffle([lTarget, ...others])) {
+    const b = document.createElement("button"); b.className = "opt"; b.innerHTML = picHTML(c);
+    b.setAttribute("aria-label", V(c)[1]);
+    b.addEventListener("click", () => {
+      if (c === lTarget) {
+        b.classList.add("right"); beep(true); party(14);
+        if (!lMiss) addStars(1);
+        review(c, !lMiss);
+        say(`Yes! ${V(c)[0]}!`);
+        setTimeout(nextListen, 1500);
+      } else {
+        lMiss = true; b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong"); beep(false);
+        setTimeout(() => say(V(lTarget)[0]), 400);
+      }
+    });
+    box.append(b);
+  }
+  setTimeout(() => say(V(lTarget)[0]), 350);
+}
+document.getElementById("listenSay").addEventListener("click", () => say(V(lTarget)[0]));
+
+// ---------- Spell (Anas) ----------
+let sTarget = null, typed = [], sMiss = false;
+function startSpell() { go("spell"); refreshStars(); nextSpell(); }
+function nextSpell() {
+  sTarget = pickTarget(); typed = []; sMiss = false;
+  document.getElementById("spellPic").innerHTML = picHTML(sTarget);
+  const word = V(sTarget)[0].toUpperCase();
+  const letters = shuffle(word.replace(/ /g, "").split(""));
+  const box = document.getElementById("letters"); box.replaceChildren();
+  letters.forEach(ch => {
+    const b = document.createElement("button"); b.className = "letter"; b.textContent = ch;
+    b.addEventListener("click", () => { typed.push(b); b.disabled = true; say(ch.toLowerCase(), "en", { rate: 1 }); renderSlots(); });
+    box.append(b);
+  });
+  renderSlots();
+  setTimeout(() => say(V(sTarget)[0]), 350);
+}
+function renderSlots() {
+  const word = V(sTarget)[0].toUpperCase(); const s = document.getElementById("slots"); s.replaceChildren();
+  let i = 0;
+  for (const ch of word) {
+    const d = document.createElement("div");
+    if (ch === " ") { d.className = "slot space"; } else { d.className = "slot"; d.textContent = typed[i] ? typed[i].textContent : ""; i++; }
+    s.append(d);
+  }
+  const target = word.replace(/ /g, "");
+  if (typed.length === target.length) {
+    const got = typed.map(b => b.textContent).join("");
+    if (got === target) {
+      beep(true); party(20); if (!sMiss) addStars(2); review(sTarget, !sMiss);
+      say(`Excellent! ${V(sTarget)[0]}. ${V(sTarget)[0].split("").filter(c => c !== " ").join(", ")}`);
+      setTimeout(nextSpell, 2600);
+    } else {
+      sMiss = true; beep(false); say("Try again!");
+      setTimeout(() => { typed.forEach(b => (b.disabled = false)); typed = []; renderSlots(); }, 900);
+    }
+  }
+}
+document.getElementById("spellSay").addEventListener("click", () => say(V(sTarget)[0]));
+document.getElementById("spellUndo").addEventListener("click", () => { const b = typed.pop(); if (b) { b.disabled = false; renderSlots(); } });
+
+// ---------- Parent ----------
+document.getElementById("toParent").addEventListener("click", () => {
+  go("parent");
+  const now = Date.now(); const body = document.getElementById("parentBody"); body.replaceChildren();
+  for (const [k, K] of Object.entries(KIDS)) {
+    const d = DB.kids[k]; const ws = Object.entries(d.words).sort((a, b) => b[1].first - a[1].first);
+    const week = ws.filter(([, w]) => now - w.first < 7 * DAY).length;
+    const due = ws.filter(([, w]) => w.due <= now).length;
+    const sec = document.createElement("div"); sec.className = "kid-sum";
+    sec.innerHTML = `<h3>${K.face} ${esc(kidName(k))}</h3>
+      <p>⭐ ${d.stars} نجمة · ${ws.length} كلمة · ${week} هذا الأسبوع · ${due} للمراجعة اليوم</p>
+      <div class="wlist">${ws.map(([c, w]) => `<span class="chip ${w.due <= now ? "due" : ""}"><span class="en">${esc(V(c)[0])}</span> · ${esc(V(c)[1])}</span>`).join("") || '<span class="note">لا كلمات بعد</span>'}</div>`;
+    body.append(sec);
+  }
+  const n = names();
+  document.getElementById("nmAnas").value = n.anas.ar; document.getElementById("nmAnasEn").value = n.anas.en;
+  document.getElementById("nmHafsa").value = n.hafsa.ar; document.getElementById("nmHafsaEn").value = n.hafsa.en;
+  document.getElementById("apiKey").value = "";
+  document.getElementById("apiKey").placeholder = hasKey() ? "✔ مفتاح محفوظ (اكتب مفتاحاً جديداً لاستبداله)" : "sk-ant-...";
+  document.getElementById("model").value = modelId();
+  document.getElementById("keyStatus").textContent = hasKey() ? "🧠 Claude مفعّل" : "Claude غير مفعّل: التطبيق يعمل بالتعرّف المجاني فقط";
+});
+document.getElementById("saveNames").addEventListener("click", () => {
+  const v = id => document.getElementById(id).value.trim().slice(0, 30);
+  const n = names();
+  n.anas = { ar: v("nmAnas") || n.anas.ar, en: v("nmAnasEn") || n.anas.en };
+  n.hafsa = { ar: v("nmHafsa") || n.hafsa.ar, en: v("nmHafsaEn") || n.hafsa.en };
+  localStorage.setItem(NAMES_KEY, JSON.stringify(n));
+  document.getElementById("toParent").click();
+  toast("✔ حُفظت الأسماء"); setTimeout(() => toast(""), 1800);
+});
+document.getElementById("model").addEventListener("change", e => localStorage.setItem(MODEL_KEY, e.target.value));
+document.getElementById("delKey").addEventListener("click", () => { localStorage.removeItem(API_KEY); document.getElementById("toParent").click(); });
+document.getElementById("saveKey").addEventListener("click", async () => {
+  const input = document.getElementById("apiKey"), status = document.getElementById("keyStatus");
+  const key = input.value.trim();
+  if (key) localStorage.setItem(API_KEY, key);
+  input.value = "";
+  if (!hasKey()) { status.textContent = "ألصق المفتاح أولاً"; return; }
+  status.textContent = "⏳ نختبر الاتصال…";
+  try {
+    const client = await claudeClient();
+    await client.messages.create({ model: modelId(), max_tokens: 1000, output_config: { effort: "low" }, messages: [{ role: "user", content: "Reply with the single word: ok" }] });
+    status.innerHTML = '<span class="ok">✔ يعمل! Claude مفعّل الآن</span>';
+  } catch (err) {
+    console.warn(err);
+    status.innerHTML = `<span class="bad">✘ لم ينجح الاتصال (${err && err.status ? "رمز " + Number(err.status) : "تحقق من الإنترنت"})</span>`;
+  }
+});
+document.getElementById("resetBtn").addEventListener("click", () => document.getElementById("confirmReset").showModal());
+document.getElementById("confirmReset").addEventListener("close", e => {
+  const d = e.target;
+  if (d.returnValue === "reset") { localStorage.removeItem(KEY); DB = load(); document.getElementById("toParent").click(); }
+  d.returnValue = "";
+});
+
+renderHome();
+// warm up the model in the background so the camera opens fast
+window.addEventListener("load", () => setTimeout(() => { try { getModel(); } catch {} }, 800));
+</script>
+</body>
+</html>
