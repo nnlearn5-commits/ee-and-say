@@ -3,175 +3,309 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffb703">
+<meta name="theme-color" content="#2f8cff">
 <title>شوف وقول · See &amp; Say</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fff8e7; --ink: #2b2d42; --muted: #6c6f85;
-    --sun: #ffb703; --sky: #219ebc; --leaf: #2a9d8f; --rose: #ef476f; --grape: #8338ec;
-    --card: #ffffff; --radius: 22px;
+    color-scheme: light dark;
+    --bg: light-dark(#fff8e6, #14163a);
+    --card: light-dark(#ffffff, #23265a);
+    --soft: light-dark(#fff1c7, #2c2f6b);
+    --ink: light-dark(#1f2147, #f6f3ff);
+    --muted: light-dark(#5d6085, #b9b8e3);
+    --sky: light-dark(#2f8cff, #3a5bd9);
+    --sky2: light-dark(#8fd3ff, #1b2366);
+    --sun: #ffc93c; --sun-d: #f0a500;
+    --coral: #ff5a5f; --coral-d: #d93b44;
+    --leaf: #22b07d; --leaf-d: #138a5f;
+    --grape: light-dark(#7b4dff, #b49bff);
+    --line: light-dark(#ece4cf, #34377a);
+    --r: 26px;
     --target-size: 24px;
-    font-family: "Baloo Bhaijaan 2", system-ui, sans-serif;
+    font-family: "Baloo Bhaijaan 2", "Segoe UI", Tahoma, system-ui, sans-serif;
   }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
   @media (pointer: coarse) { :root { --target-size: 44px; } }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   html { scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
-  body { margin: 0; background: var(--bg); color: var(--ink); min-block-size: 100dvh; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
-  button { font: inherit; color: inherit; cursor: pointer; border: 0; min-block-size: var(--target-size); min-inline-size: var(--target-size); }
+  body { margin: 0; background: var(--bg); color: var(--ink); min-block-size: 100dvh; font-size: 17px; line-height: 1.5; overflow-wrap: break-word; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; min-block-size: var(--target-size); min-inline-size: var(--target-size); }
+  button:focus-visible, input:focus-visible, select:focus-visible, label:focus-within { outline: 4px solid var(--grape); outline-offset: 3px; }
   img, video { max-inline-size: 100%; }
-  h1, h2 { text-wrap: balance; margin: 0; }
-  .en { direction: ltr; unicode-bidi: isolate; font-family: "Baloo Bhaijaan 2", system-ui, sans-serif; }
+  h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.1; }
+  .en { direction: ltr; unicode-bidi: isolate; }
   [hidden] { display: none !important; }
+  svg.i { inline-size: 1.2em; block-size: 1.2em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.22em; flex: none; }
 
-  .screen { padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); max-inline-size: 760px; margin-inline: auto; }
-  .topbar { display: flex; align-items: center; gap: .75rem; margin-block-end: 1rem; }
-  .topbar h2 { font-size: 1.6rem; flex: 1; }
-  .back { background: var(--card); border-radius: 50%; inline-size: 52px; block-size: 52px; font-size: 1.6rem; box-shadow: 0 3px 0 #0001; }
-  .stars { background: var(--card); border-radius: 999px; padding: .3rem .9rem; font-weight: 800; font-size: 1.2rem; box-shadow: 0 3px 0 #0001; }
+  /* Shared bits */
+  .screen { min-block-size: 100dvh; padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .wrap { max-inline-size: 720px; margin-inline: auto; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding-block: max(14px, env(safe-area-inset-top, 0px)) 18px; }
+  .topbar h2 { font-size: clamp(1.5rem, 6vw, 2rem); flex: 1; }
+  .back { inline-size: 52px; block-size: 52px; border-radius: 50%; background: var(--card); box-shadow: 0 4px 0 var(--line); display: grid; place-items: center; font-size: 1.5rem; flex: none; }
+  .stars { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 1.2rem; box-shadow: 0 4px 0 var(--line); }
+  .stars svg { inline-size: 24px; block-size: 24px; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-block-start: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: 1.15rem; background: var(--leaf); color: #fff; box-shadow: 0 5px 0 var(--leaf-d); min-block-size: 52px; }
+  .btn.alt { background: var(--soft); color: var(--ink); box-shadow: 0 5px 0 var(--line); }
+  .btn.warn { background: var(--coral); box-shadow: 0 5px 0 var(--coral-d); }
+  .btn:active, .kid:active, .tile:active, .opt:active, .letter:active, .card:active, .back:active { transform: translateY(4px); box-shadow: none; }
 
   /* Home */
-  .logo { text-align: center; margin-block: 1.5rem 2rem; }
-  .logo h1 { font-size: clamp(2.2rem, 9vw, 3.4rem); line-height: 1.1; }
-  .logo p { margin: .3rem 0 0; color: var(--muted); font-size: 1.2rem; }
-  .kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-  .kid { border-radius: var(--radius); padding: 1.5rem 1rem; color: #fff; text-align: center; box-shadow: 0 6px 0 #0002; transition: transform .1s; }
-  .kid:active, .tile:active, .opt:active, .letter:active { transform: translateY(3px) scale(.98); }
-  .kid .face { font-size: 4.5rem; line-height: 1; display: block; }
-  .kid .name { font-size: 2rem; font-weight: 800; display: block; }
-  .kid .meta { opacity: .9; font-size: 1rem; }
-  .kid.anas { background: var(--sky); }
-  .kid.hafsa { background: var(--rose); }
-  .parent-link { display: block; margin: 2rem auto 0; background: transparent; color: var(--muted); text-decoration: underline; font-size: 1rem; }
+  .hero { position: relative; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); background: var(--sky); color: #fff; padding-block-start: max(18px, env(safe-area-inset-top, 0px)); overflow: hidden; }
+  .hero h1 { position: relative; z-index: 1; text-align: center; font-size: clamp(2.6rem, 12vw, 3.6rem); font-weight: 800; line-height: 1.05; text-shadow: 0 3px 0 #0003; }
+  .hero p { position: relative; z-index: 1; text-align: center; margin: 2px 0 0; font-size: 1.3rem; font-weight: 700; opacity: .95; }
+  .scene { display: block; inline-size: 100%; block-size: auto; margin-block-start: -8px; }
+  .kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-block-start: -34px; position: relative; }
+  .kid { border-radius: var(--r); padding: 14px 8px 16px; color: #fff; text-align: center; display: grid; justify-items: center; gap: 2px; }
+  .kid.anas { background: #ff8a1f; box-shadow: 0 7px 0 #c96200; }
+  .kid.hafsa { background: #ff4f8b; box-shadow: 0 7px 0 #c72a62; }
+  .kid svg { inline-size: min(110px, 26vw); block-size: auto; }
+  .kid .name { font-size: clamp(1.5rem, 6.5vw, 2rem); font-weight: 800; line-height: 1.15; }
+  .kid .meta { font-size: .95rem; font-weight: 600; opacity: .95; }
+  .parent-link { display: flex; align-items: center; gap: 8px; margin: 26px auto 0; color: var(--muted); font-weight: 700; font-size: 1rem; padding: 8px 16px; border-radius: 999px; }
 
-  /* Menu tiles */
-  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-  .tile { background: var(--card); border-radius: var(--radius); padding: 1.2rem .5rem; text-align: center; box-shadow: 0 6px 0 #0001; min-block-size: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; }
-  .tile .ico { font-size: 3.4rem; line-height: 1; }
-  .tile .lbl { font-weight: 800; font-size: 1.3rem; }
-  .tile .sub { color: var(--muted); font-size: .95rem; }
-  .tile.big { grid-column: 1 / -1; background: var(--sun); }
+  /* Menu */
+  .menuhead { margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); color: #fff; padding-block-end: 54px; }
+  .menuhead.anas { background: #ff8a1f; } .menuhead.hafsa { background: #ff4f8b; }
+  .menuhead .back { color: var(--ink); }
+  .menuhead .who { display: flex; align-items: center; gap: 14px; }
+  .menuhead .who svg { inline-size: 84px; block-size: auto; flex: none; }
+  .menuhead h2 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+  .menuhead p { margin: 0; font-weight: 600; opacity: .95; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-block-start: -40px; }
+  .tile { background: var(--card); border-radius: var(--r); padding: 16px 10px 14px; box-shadow: 0 7px 0 var(--line); display: grid; justify-items: center; align-content: center; gap: 6px; min-block-size: 158px; text-align: center; }
+  .tile .disc { inline-size: 76px; block-size: 76px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+  .tile .disc svg { inline-size: 42px; block-size: 42px; stroke-width: 2.6; }
+  .tile .lbl { font-weight: 800; font-size: 1.3rem; line-height: 1.15; }
+  .tile .sub { color: var(--muted); font-size: .95rem; font-weight: 600; }
+  .tile.big { grid-column: 1 / -1; grid-template-columns: auto 1fr; justify-items: start; text-align: start; background: var(--sun); color: #2a2100; box-shadow: 0 7px 0 var(--sun-d); padding: 18px 20px; min-block-size: 0; column-gap: 16px; }
+  .tile.big .disc { grid-row: span 2; inline-size: 96px; block-size: 96px; background: #fff; color: var(--sky); }
+  .tile.big .disc svg { inline-size: 56px; block-size: 56px; }
+  .tile.big .lbl { font-size: 1.7rem; align-self: end; }
+  .tile.big .sub { color: #5c4a00; align-self: start; }
   .little .tile .sub { display: none; }
+  .little .tile .disc { inline-size: 92px; block-size: 92px; }
+  .little .tile .disc svg { inline-size: 52px; block-size: 52px; }
 
   /* Camera */
-  .cam { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; z-index: 5; }
+  .cam { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; z-index: 5; color: #fff; }
   .cam-view { position: relative; flex: 1; overflow: hidden; }
   .cam-view video, .cam-view canvas.overlay, .cam-view img.still { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
   .cam-view img.still { object-fit: contain; background: #000; }
-  .cam-top { position: absolute; inset-inline: 0; top: 0; padding: max(.75rem, env(safe-area-inset-top, 0px)) .75rem .75rem; display: flex; gap: .5rem; align-items: center; z-index: 2; }
-  .cam-top .back { background: #fffd; }
-  .target { flex: 1; background: #fffe; border-radius: 999px; padding: .4rem 1rem; display: flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 800; font-size: 1.4rem; }
-  .target button { background: var(--sun); border-radius: 50%; inline-size: 46px; block-size: 46px; font-size: 1.3rem; }
-  .cam-msg { position: absolute; inset-inline: 1rem; bottom: 1rem; text-align: center; color: #fff; font-size: 1.2rem; text-shadow: 0 2px 4px #000; z-index: 2; pointer-events: none; }
-  .cam-bar { display: flex; align-items: center; justify-content: space-around; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom, 0px)); background: #111; }
-  .shutter { inline-size: 86px; block-size: 86px; border-radius: 50%; background: #fff; border: 6px solid var(--sun); font-size: 2.2rem; }
-  .side-btn { inline-size: 60px; block-size: 60px; border-radius: 50%; background: #333; color: #fff; font-size: 1.6rem; position: relative; }
+  .cam-top { position: absolute; inset-inline: 0; top: 0; padding: max(12px, env(safe-area-inset-top, 0px)) 12px 12px; display: flex; gap: 10px; align-items: center; z-index: 2; }
+  .cam-top .back { background: #fff; color: #1f2147; box-shadow: none; }
+  .target { flex: 1; background: #fff; color: #1f2147; border-radius: 999px; padding: 6px 8px 6px 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 1.45rem; box-shadow: 0 6px 18px #0005; }
+  .target button { background: var(--sun); color: #2a2100; border-radius: 50%; inline-size: 48px; block-size: 48px; display: grid; place-items: center; font-size: 1.4rem; }
+  .cam-msg { position: absolute; inset-inline: 16px; bottom: 16px; text-align: center; font-size: 1.15rem; font-weight: 700; z-index: 2; pointer-events: none; }
+  .cam-msg:not(:empty) { background: #0009; border-radius: 999px; padding: 8px 16px; margin-inline: auto; max-inline-size: 480px; }
+  .cam-bar { display: flex; align-items: center; justify-content: space-around; padding: 16px 16px max(18px, env(safe-area-inset-bottom, 0px)); background: #0d0e24; }
+  .shutter { inline-size: 92px; block-size: 92px; border-radius: 50%; background: #fff; border: 7px solid var(--sun); box-shadow: 0 0 0 4px #ffffff30; display: grid; place-items: center; color: #1f2147; font-size: 2.4rem; }
+  .side-btn { inline-size: 60px; block-size: 60px; border-radius: 50%; background: #2a2c55; color: #fff; display: grid; place-items: center; font-size: 1.6rem; position: relative; }
   .side-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.3rem; text-align: center; padding: 2rem; z-index: 3; background: #000c; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 16px; font-size: 1.3rem; font-weight: 700; text-align: center; padding: 32px; z-index: 3; background: #14163a; }
+  .loading::before { content: ""; inline-size: 64px; block-size: 64px; border-radius: 50%; border: 8px solid #ffffff30; border-top-color: var(--sun); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
 
-  /* Result dialog */
-  dialog { border: 0; border-radius: 28px; padding: 1.5rem; inline-size: min(92vw, 440px); text-align: center; background: var(--card); color: var(--ink); }
+  /* Dialogs */
+  dialog { border: 0; border-radius: 32px; padding: 22px; inline-size: min(92vw, 440px); text-align: center; background: var(--card); color: var(--ink); box-shadow: 0 20px 60px #0006; }
   dialog:modal { overscroll-behavior: contain; }
-  dialog::backdrop { background: #2b2d42aa; overflow: hidden; overscroll-behavior: contain; }
-  .res-pic { inline-size: 180px; block-size: 180px; object-fit: cover; border-radius: 20px; display: block; margin: 0 auto .5rem; background: #eee; }
-  .res-emoji { font-size: 3rem; line-height: 1; }
-  .res-word { font-size: 3rem; font-weight: 800; line-height: 1.1; color: var(--grape); }
-  .res-ar { font-size: 1.5rem; color: var(--muted); }
-  .res-sentence { font-size: 1.4rem; margin: .4rem 0; }
-  .res-spell { font-size: 1.5rem; letter-spacing: .25em; color: var(--sky); font-weight: 800; }
-  .badge { display: inline-block; background: var(--sun); border-radius: 999px; padding: .2rem .9rem; font-weight: 800; margin-block-end: .4rem; }
-  .row { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; margin-block-start: 1rem; }
-  .btn { border-radius: 999px; padding: .6rem 1.4rem; font-weight: 800; font-size: 1.2rem; background: var(--leaf); color: #fff; box-shadow: 0 4px 0 #0002; }
-  .btn.alt { background: #eee; color: var(--ink); }
-  .btn.warn { background: var(--rose); }
+  dialog::backdrop { background: #14163acc; overflow: hidden; overscroll-behavior: contain; }
+  .res-pic { inline-size: min(220px, 60vw); aspect-ratio: 1; object-fit: cover; border-radius: 24px; display: block; margin: 6px auto 12px; background: var(--soft); border: 6px solid #fff; box-shadow: 0 6px 0 var(--line); rotate: -2deg; }
+  .res-word { font-size: clamp(2.6rem, 13vw, 3.4rem); font-weight: 800; line-height: 1.05; color: var(--grape); }
+  .res-ar { font-size: 1.5rem; font-weight: 700; color: var(--muted); }
+  .res-sentence { font-size: 1.35rem; font-weight: 600; margin: 8px 0 2px; background: var(--soft); border-radius: 16px; padding: 8px 12px; }
+  .res-sentence:empty { display: none; }
+  .res-spell { font-size: 1.4rem; letter-spacing: .3em; color: var(--sky); font-weight: 800; margin-block-start: 6px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--sun); color: #2a2100; border-radius: 999px; padding: 4px 16px; font-weight: 800; font-size: 1.05rem; }
 
   /* Treasure */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .8rem; }
-  .card { background: var(--card); border-radius: 18px; padding: .5rem; text-align: center; box-shadow: 0 4px 0 #0001; }
-  .card img, .card .emo { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: grid; place-items: center; font-size: 3.5rem; background: #f3f0ff; }
-  .card .w { font-weight: 800; font-size: 1.3rem; }
-  .card .a { color: var(--muted); font-size: .95rem; }
-  .empty { text-align: center; color: var(--muted); font-size: 1.2rem; padding: 2rem 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 150px), 1fr)); gap: 14px; }
+  .card { background: var(--card); border-radius: 22px; padding: 8px 8px 10px; text-align: center; box-shadow: 0 6px 0 var(--line); }
+  .card img, .card .emo { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; display: grid; place-items: center; font-size: 3.4rem; background: var(--soft); }
+  .card .w { font-weight: 800; font-size: 1.35rem; line-height: 1.2; margin-block-start: 6px; }
+  .card .a { color: var(--muted); font-size: .95rem; font-weight: 600; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 1.2rem; font-weight: 700; padding: 40px 16px; background: var(--card); border-radius: var(--r); border: 3px dashed var(--line); }
 
-  /* Listen game */
-  .prompt { text-align: center; margin-block: .5rem 1rem; }
-  .speak-big { inline-size: 110px; block-size: 110px; border-radius: 50%; background: var(--sun); font-size: 3rem; box-shadow: 0 6px 0 #0002; }
-  .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-  .opt { background: var(--card); border-radius: var(--radius); padding: .6rem; box-shadow: 0 6px 0 #0001; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
-  .opt img { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: 16px; }
-  .opt .emo { font-size: 4.5rem; }
-  .opt.right { outline: 6px solid var(--leaf); }
-  .opt.wrong { animation: shake .4s; outline: 6px solid var(--rose); }
+  /* Listen */
+  .prompt { display: grid; justify-items: center; gap: 8px; margin-block: 4px 20px; }
+  .speak-big { inline-size: 124px; block-size: 124px; border-radius: 50%; background: var(--sun); color: #2a2100; box-shadow: 0 8px 0 var(--sun-d); display: grid; place-items: center; }
+  .speak-big svg { inline-size: 64px; block-size: 64px; }
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .opt { background: var(--card); border-radius: var(--r); padding: 8px; box-shadow: 0 7px 0 var(--line); aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
+  .opt img { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: 18px; }
+  .opt .emo { font-size: 4.6rem; }
+  .opt.right { outline: 7px solid var(--leaf); }
+  .opt.wrong { animation: shake .4s; outline: 7px solid var(--coral); }
   @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
-  /* Spell game */
-  .spell-pic { inline-size: 190px; block-size: 190px; margin: 0 auto; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: #f3f0ff; font-size: 5rem; }
+  /* Spell */
+  .spell-pic { inline-size: min(200px, 55vw); aspect-ratio: 1; margin: 0 auto; border-radius: 26px; overflow: hidden; display: grid; place-items: center; background: var(--soft); font-size: 5rem; border: 6px solid var(--card); box-shadow: 0 6px 0 var(--line); }
   .spell-pic img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .slots { direction: ltr; display: flex; justify-content: center; gap: .4rem; margin: 1rem 0; flex-wrap: wrap; }
-  .slot { inline-size: 48px; block-size: 58px; border-bottom: 4px solid var(--muted); font-size: 2rem; font-weight: 800; display: grid; place-items: center; }
-  .slot.space { border: 0; inline-size: 20px; }
-  .letters { direction: ltr; display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; }
-  .letter { inline-size: 56px; block-size: 60px; border-radius: 14px; background: var(--sky); color: #fff; font-size: 1.9rem; font-weight: 800; box-shadow: 0 4px 0 #0002; }
-  .letter:disabled { opacity: .25; }
+  .slots { direction: ltr; display: flex; justify-content: center; gap: 6px; margin: 18px 0; flex-wrap: wrap; }
+  .slot { inline-size: 46px; block-size: 56px; border-radius: 12px; background: var(--card); border-bottom: 5px solid var(--line); font-size: 2rem; font-weight: 800; display: grid; place-items: center; color: var(--sky); }
+  .slot.space { background: none; border: 0; inline-size: 18px; }
+  .letters { direction: ltr; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .letter { inline-size: 58px; block-size: 62px; border-radius: 16px; background: var(--sky); color: #fff; font-size: 2rem; font-weight: 800; box-shadow: 0 5px 0 #1d5fb8; }
+  .letter:disabled { opacity: .2; box-shadow: none; }
 
   /* Parent */
-  .kid-sum { background: var(--card); border-radius: var(--radius); padding: 1rem; margin-block-end: 1rem; box-shadow: 0 4px 0 #0001; }
-  .kid-sum h3 { margin: 0 0 .5rem; font-size: 1.4rem; }
-  .wlist { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .chip { background: #f3f0ff; border-radius: 999px; padding: .15rem .7rem; font-size: .95rem; }
-  .chip.due { background: #ffe5ec; }
-  .note { color: var(--muted); font-size: .95rem; }
-
-  /* Settings + Claude */
-  .field { display: grid; gap: .3rem; margin-block: .6rem; }
-  .field input, .field select { font: inherit; font-size: 1.05rem; padding: .5rem .8rem; border-radius: 12px; border: 2px solid #ddd; background: #fff; min-block-size: var(--target-size); }
-  .field .en, .field input.en { text-align: left; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .kid-sum { background: var(--card); border-radius: var(--r); padding: 18px; margin-block-end: 16px; box-shadow: 0 6px 0 var(--line); }
+  .kid-sum h3 { font-size: 1.35rem; margin-block-end: 6px; display: flex; align-items: center; gap: 8px; }
+  .wlist { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--soft); border-radius: 999px; padding: 2px 12px; font-size: .95rem; }
+  .chip.due { background: #ffd6dc; color: #6b0f1e; }
+  .note { color: var(--muted); font-size: .95rem; margin-block: 4px; }
+  .field { display: grid; gap: 4px; margin-block: 10px; font-weight: 700; }
+  .field input, .field select { font-size: 16px; font-weight: 600; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); min-block-size: 48px; }
+  .field input.en { text-align: left; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
   .ok { color: var(--leaf); font-weight: 800; }
-  .bad { color: var(--rose); font-weight: 800; }
-  .toast { position: fixed; inset-inline: 1rem; bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px)); margin-inline: auto; max-inline-size: 420px; background: var(--grape); color: #fff; border-radius: 999px; padding: .7rem 1.2rem; text-align: center; font-weight: 800; font-size: 1.15rem; z-index: 60; box-shadow: 0 6px 18px #0004; }
-  .story-line { display: block; inline-size: 100%; text-align: start; background: #f6f3ff; border-radius: 14px; padding: .6rem .9rem; margin-block: .45rem; }
+  .bad { color: var(--coral); font-weight: 800; }
+
+  /* Story + toast */
+  #story { max-block-size: 90dvh; overflow: auto; }
+  #storyTitle { font-size: 1.7rem; color: var(--grape); margin-block-end: 8px; }
+  .story-line { display: block; inline-size: 100%; text-align: start; background: var(--soft); border-radius: 16px; padding: 10px 14px; margin-block: 8px; }
   .story-line .en { display: block; font-size: 1.25rem; font-weight: 700; text-align: left; }
   .story-line .ar { display: block; color: var(--muted); font-size: 1rem; }
-  #story { max-block-size: 90dvh; overflow: auto; }
+  .toast { position: fixed; inset-inline: 16px; bottom: calc(130px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; max-inline-size: 420px; background: var(--grape); color: #fff; border-radius: 999px; padding: 12px 20px; text-align: center; font-weight: 800; font-size: 1.15rem; z-index: 60; box-shadow: 0 8px 24px #0005; }
 
   /* Confetti */
   .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
   .confetti span { position: absolute; top: -10vh; font-size: 2rem; animation: fall 1.8s ease-in forwards; }
   @keyframes fall { to { transform: translateY(115vh) rotate(540deg); } }
-  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } .opt.wrong { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } .opt.wrong, .loading::before { animation: none; } }
 </style>
 </head>
 <body>
 
+<!-- Icon set -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 9a3 3 0 0 1 3-2"/></symbol>
+  <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5 2"/><path d="M10 9a2 2 0 0 1 4 0c0 1.5-2 2-2 3"/></symbol>
+  <symbol id="i-abc" viewBox="0 0 24 24"><rect x="3" y="11" width="8" height="8" rx="1.5"/><rect x="13" y="11" width="8" height="8" rx="1.5"/><rect x="8" y="3" width="8" height="8" rx="1.5"/><path d="M10.5 9l1.5-4 1.5 4M11 7.6h2"/></symbol>
+  <symbol id="i-chest" viewBox="0 0 24 24"><path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 11a8 5 0 0 1 16 0"/><rect x="10.5" y="10" width="3" height="4" rx="1"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 10h3l5-4v12l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></symbol>
+  <symbol id="i-pic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6v13"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z" fill="#ffc93c" stroke="#e09200" stroke-width="1.6"/></symbol>
+  <!-- Lion -->
+  <symbol id="a-lion" viewBox="0 0 120 120">
+    <g fill="#c2410c"><circle cx="60" cy="22" r="18"/><circle cx="92" cy="34" r="18"/><circle cx="102" cy="64" r="18"/><circle cx="90" cy="94" r="18"/><circle cx="60" cy="104" r="18"/><circle cx="30" cy="94" r="18"/><circle cx="18" cy="64" r="18"/><circle cx="28" cy="34" r="18"/></g>
+    <circle cx="60" cy="62" r="40" fill="#ffd27a"/>
+    <path d="M24 62a36 36 0 0 0 72 0" fill="#ffc04d"/>
+    <circle cx="33" cy="33" r="10" fill="#ffd27a"/><circle cx="87" cy="33" r="10" fill="#ffd27a"/>
+    <circle cx="33" cy="33" r="5" fill="#f29a63"/><circle cx="87" cy="33" r="5" fill="#f29a63"/>
+    <circle cx="46" cy="56" r="6" fill="#1f2147"/><circle cx="74" cy="56" r="6" fill="#1f2147"/>
+    <circle cx="48" cy="54" r="2" fill="#fff"/><circle cx="76" cy="54" r="2" fill="#fff"/>
+    <ellipse cx="60" cy="74" rx="14" ry="10" fill="#fff3d6"/>
+    <path d="M54 68h12l-6 6z" fill="#7a2e0e"/>
+    <path d="M52 80q8 7 16 0" fill="none" stroke="#7a2e0e" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="36" cy="72" r="5" fill="#ff8a7a" opacity=".6"/><circle cx="84" cy="72" r="5" fill="#ff8a7a" opacity=".6"/>
+  </symbol>
+  <!-- Butterfly -->
+  <symbol id="a-fly" viewBox="0 0 120 120">
+    <path d="M58 58C40 20 8 18 10 44c2 20 28 22 48 14z" fill="#8b5cf6"/>
+    <path d="M62 58C80 20 112 18 110 44c-2 20-28 22-48 14z" fill="#8b5cf6"/>
+    <path d="M58 62C34 64 18 82 30 98c12 14 28-4 28-36z" fill="#ffc93c"/>
+    <path d="M62 62C86 64 102 82 90 98c-12 14-28-4-28-36z" fill="#ffc93c"/>
+    <circle cx="32" cy="40" r="9" fill="#c4b5fd"/><circle cx="88" cy="40" r="9" fill="#c4b5fd"/>
+    <circle cx="38" cy="84" r="6" fill="#fff3b0"/><circle cx="82" cy="84" r="6" fill="#fff3b0"/>
+    <rect x="53" y="36" width="14" height="60" rx="7" fill="#2a1d5c"/>
+    <circle cx="60" cy="34" r="11" fill="#2a1d5c"/>
+    <circle cx="56" cy="32" r="2.6" fill="#fff"/><circle cx="64" cy="32" r="2.6" fill="#fff"/>
+    <path d="M56 38q4 3 8 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <path d="M55 24q-6-12-14-12M65 24q6-12 14-12" fill="none" stroke="#2a1d5c" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="41" cy="12" r="4" fill="#ff4f8b"/><circle cx="79" cy="12" r="4" fill="#ff4f8b"/>
+  </symbol>
+</svg>
+
 <!-- HOME -->
 <section id="home" class="screen">
-  <div class="logo">
-    <h1>شوف وقول 👀</h1>
+  <div class="hero">
+    <h1>شوف وقول</h1>
     <p class="en">See &amp; Say</p>
+    <svg class="scene" viewBox="0 0 400 230" aria-hidden="true">
+      <defs>
+        <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd38d"/><stop offset="1" stop-color="#2fae69"/></linearGradient>
+        <linearGradient id="lensg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ec1ff"/><stop offset="1" stop-color="#1f4fbf"/></linearGradient>
+      </defs>
+      <circle cx="350" cy="40" r="26" fill="#ffd95a"/><circle cx="350" cy="40" r="38" fill="#ffd95a" opacity=".25"/>
+      <g fill="#fff" opacity=".85"><ellipse cx="60" cy="40" rx="30" ry="12"/><ellipse cx="82" cy="32" rx="20" ry="13"/><ellipse cx="270" cy="70" rx="24" ry="9"/></g>
+      <path d="M0 160C70 120 140 130 210 150s130 10 190-20v100H0z" fill="#8ee0a9"/>
+      <path d="M0 190c80-40 180-30 260-10s110 0 140-10v60H0z" fill="url(#hill1)"/>
+      <!-- objects -->
+      <g transform="translate(58 112) rotate(-8)">
+        <ellipse cx="0" cy="34" rx="22" ry="5" fill="#0002"/>
+        <circle cx="0" cy="8" r="22" fill="#ff4d4d"/><path d="M-12-6a14 14 0 0 1 10-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path d="M0-14q2-10 10-12" stroke="#6b3b12" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M2-16q12-10 18 0q-10 6-18 0z" fill="#3cbf6a"/>
+        <rect x="-26" y="-52" width="52" height="24" rx="12" fill="#fff"/><text x="0" y="-35" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2147" font-family="Baloo Bhaijaan 2, sans-serif">apple</text>
+      </g>
+      <g transform="translate(332 130) rotate(6)">
+        <ellipse cx="0" cy="30" rx="22" ry="5" fill="#0002"/>
+        <path d="M-20-12h40l-4 36q-1 6-8 6h-16q-7 0-8-6z" fill="#fff"/><path d="M-20-12h40l-1 8h-38z" fill="#ffc93c"/>
+        <path d="M20-4q14 0 12 12t-14 8" stroke="#fff" stroke-width="6" fill="none"/>
+        <path d="M-6-22q-4-8 2-14M4-22q-4-8 2-14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+        <rect x="-22" y="-66" width="44" height="24" rx="12" fill="#fff"/><text x="0" y="-49" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2147" font-family="Baloo Bhaijaan 2, sans-serif">cup</text>
+      </g>
+      <!-- camera buddy -->
+      <g transform="translate(200 128)">
+        <ellipse cx="0" cy="74" rx="70" ry="10" fill="#0002"/>
+        <rect x="-28" y="-62" width="34" height="18" rx="6" fill="#ff5a5f"/>
+        <rect x="-74" y="-48" width="148" height="112" rx="26" fill="#ffc93c"/>
+        <path d="M-74 10h148v28a26 26 0 0 1-26 26H-48a26 26 0 0 1-26-26z" fill="#f0a500"/>
+        <rect x="36" y="-38" width="24" height="14" rx="5" fill="#fff" opacity=".9"/>
+        <circle cx="0" cy="8" r="44" fill="#1f2147"/>
+        <circle cx="0" cy="8" r="34" fill="url(#lensg)"/>
+        <circle cx="0" cy="8" r="16" fill="#0d1a4a"/>
+        <circle cx="-12" cy="-6" r="8" fill="#fff" opacity=".85"/><circle cx="10" cy="20" r="3.5" fill="#fff" opacity=".6"/>
+        <circle cx="-54" cy="40" r="6" fill="#ff8a7a" opacity=".8"/><circle cx="54" cy="40" r="6" fill="#ff8a7a" opacity=".8"/>
+        <path d="M-16 56q16 10 32 0" stroke="#1f2147" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
   </div>
-  <div class="kids">
-    <button class="kid anas" data-kid="anas"><span class="face">🦁</span><span class="name" data-name="anas"></span><span class="meta" data-meta="anas"></span></button>
-    <button class="kid hafsa" data-kid="hafsa"><span class="face">🦋</span><span class="name" data-name="hafsa"></span><span class="meta" data-meta="hafsa"></span></button>
+  <div class="wrap">
+    <div class="kids">
+      <button class="kid anas" data-kid="anas"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-lion"/></svg><span class="name" data-name="anas"></span><span class="meta" data-meta="anas"></span></button>
+      <button class="kid hafsa" data-kid="hafsa"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#a-fly"/></svg><span class="name" data-name="hafsa"></span><span class="meta" data-meta="hafsa"></span></button>
+    </div>
+    <button class="parent-link" id="toParent"><svg class="i"><use href="#i-gear"/></svg>صفحة الوالدين</button>
   </div>
-  <button class="parent-link" id="toParent">صفحة الوالدين</button>
 </section>
 
 <!-- MENU -->
 <section id="menu" class="screen" hidden>
-  <div class="topbar">
-    <button class="back" data-go="home" aria-label="رجوع">➡️</button>
-    <h2 id="hello"></h2>
-    <span class="stars" id="starCount"></span>
+  <div class="menuhead" id="menuHead">
+    <div class="wrap">
+      <div class="topbar">
+        <button class="back" data-go="home" aria-label="رجوع"><svg class="i"><use href="#i-back"/></svg></button>
+        <span style="flex:1"></span>
+        <span class="stars" id="starCount"><svg aria-hidden="true"><use href="#i-star"/></svg><b>0</b></span>
+      </div>
+      <div class="who">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><use id="menuAvatar" href="#a-lion"/></svg>
+        <div><h2 id="hello"></h2><p>ماذا نلعب اليوم؟</p></div>
+      </div>
+    </div>
   </div>
-  <div class="tiles" id="tiles">
-    <button class="tile big" data-act="snap"><span class="ico" aria-hidden="true">📷</span><span class="lbl">صوّر وتعلّم</span><span class="sub en">Snap &amp; learn</span></button>
-    <button class="tile" data-act="find"><span class="ico" aria-hidden="true">🔍</span><span class="lbl">ابحث عنه</span><span class="sub en">Find it!</span></button>
-    <button class="tile" data-act="listen"><span class="ico" aria-hidden="true">👂</span><span class="lbl">اسمع واختر</span><span class="sub en">Listen &amp; choose</span></button>
-    <button class="tile" data-act="spell" data-only="anas"><span class="ico" aria-hidden="true">🔤</span><span class="lbl">تهجّى الكلمة</span><span class="sub en">Spell it</span></button>
-    <button class="tile" data-act="treasure"><span class="ico" aria-hidden="true">🎁</span><span class="lbl">كنزي</span><span class="sub en">My words</span></button>
+  <div class="wrap">
+    <div class="tiles" id="tiles">
+      <button class="tile big" data-act="snap"><span class="disc"><svg class="i"><use href="#i-cam"/></svg></span><span class="lbl">صوّر وتعلّم</span><span class="sub en">Snap &amp; learn</span></button>
+      <button class="tile" data-act="find"><span class="disc" style="background:#22b07d"><svg class="i"><use href="#i-find"/></svg></span><span class="lbl">ابحث عنه</span><span class="sub en">Find it!</span></button>
+      <button class="tile" data-act="listen"><span class="disc" style="background:#2f8cff"><svg class="i"><use href="#i-ear"/></svg></span><span class="lbl">اسمع واختر</span><span class="sub en">Listen &amp; choose</span></button>
+      <button class="tile" data-act="spell" data-only="anas"><span class="disc" style="background:#7b4dff"><svg class="i"><use href="#i-abc"/></svg></span><span class="lbl">تهجّى الكلمة</span><span class="sub en">Spell it</span></button>
+      <button class="tile" data-act="treasure"><span class="disc" style="background:#ff5a5f"><svg class="i"><use href="#i-chest"/></svg></span><span class="lbl">كنزي</span><span class="sub en">My words</span></button>
+    </div>
   </div>
 </section>
 
@@ -182,80 +316,88 @@
     <img class="still" id="still" alt="" hidden>
     <canvas class="overlay" id="overlay"></canvas>
     <div class="cam-top">
-      <button class="back" id="camBack" aria-label="رجوع">➡️</button>
+      <button class="back" id="camBack" aria-label="رجوع"><svg class="i"><use href="#i-back"/></svg></button>
       <div class="target" id="target" hidden>
         <span class="en" id="targetText"></span>
-        <button id="targetSay" aria-label="اسمع">🔊</button>
+        <button id="targetSay" aria-label="اسمع"><svg class="i"><use href="#i-speak"/></svg></button>
       </div>
     </div>
     <div class="cam-msg" id="camMsg"></div>
-    <div class="loading" id="loading">⏳ لحظة… نجهّز العين الذكية</div>
+    <div class="loading" id="loading">لحظة… نجهّز العين الذكية</div>
   </div>
   <div class="cam-bar">
-    <button class="side-btn" id="flip" aria-label="تبديل الكاميرا">🔄</button>
-    <button class="shutter" id="shutter" aria-label="صوّر">📸</button>
-    <label class="side-btn" aria-label="اختر صورة" style="display:grid;place-items:center">🖼️<input type="file" accept="image/*" id="upload"></label>
+    <button class="side-btn" id="flip" aria-label="تبديل الكاميرا"><svg class="i"><use href="#i-flip"/></svg></button>
+    <button class="shutter" id="shutter" aria-label="صوّر"><svg class="i"><use href="#i-cam"/></svg></button>
+    <label class="side-btn" aria-label="اختر صورة"><svg class="i"><use href="#i-pic"/></svg><input type="file" accept="image/*" id="upload"></label>
   </div>
 </section>
 
 <!-- TREASURE -->
 <section id="treasure" class="screen" hidden>
-  <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع">➡️</button><h2>كنزي 🎁</h2><span class="stars" id="wordCount"></span></div>
-  <div class="row" style="margin-block:0 1rem"><button class="btn" id="storyBtn" hidden>📖 قصة من كلماتي</button></div>
-  <div class="grid" id="treasureGrid"></div>
+  <div class="wrap">
+    <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع"><svg class="i"><use href="#i-back"/></svg></button><h2>كنزي</h2><span class="stars" id="wordCount"></span></div>
+    <div class="row" style="margin-block:0 18px"><button class="btn" id="storyBtn" hidden><svg class="i"><use href="#i-book"/></svg>قصة من كلماتي</button></div>
+    <div class="grid" id="treasureGrid"></div>
+  </div>
 </section>
 
 <!-- LISTEN -->
 <section id="listen" class="screen" hidden>
-  <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع">➡️</button><h2>اسمع واختر 👂</h2><span class="stars" data-stars></span></div>
-  <div class="prompt"><button class="speak-big" id="listenSay" aria-label="اسمع الكلمة">🔊</button></div>
-  <div class="opts" id="opts"></div>
+  <div class="wrap">
+    <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع"><svg class="i"><use href="#i-back"/></svg></button><h2>اسمع واختر</h2><span class="stars" data-stars><svg aria-hidden="true"><use href="#i-star"/></svg><b>0</b></span></div>
+    <div class="prompt"><button class="speak-big" id="listenSay" aria-label="اسمع الكلمة"><svg class="i"><use href="#i-speak"/></svg></button></div>
+    <div class="opts" id="opts"></div>
+  </div>
 </section>
 
 <!-- SPELL -->
 <section id="spell" class="screen" hidden>
-  <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع">➡️</button><h2>تهجّى الكلمة 🔤</h2><span class="stars" data-stars></span></div>
-  <div class="spell-pic" id="spellPic"></div>
-  <div class="prompt" style="margin-top:.6rem"><button class="btn alt" id="spellSay">🔊 اسمع</button> <button class="btn alt" id="spellUndo">⌫ امسح</button></div>
-  <div class="slots" id="slots"></div>
-  <div class="letters" id="letters"></div>
+  <div class="wrap">
+    <div class="topbar"><button class="back" data-go="menu" aria-label="رجوع"><svg class="i"><use href="#i-back"/></svg></button><h2>تهجّى الكلمة</h2><span class="stars" data-stars><svg aria-hidden="true"><use href="#i-star"/></svg><b>0</b></span></div>
+    <div class="spell-pic" id="spellPic"></div>
+    <div class="row"><button class="btn alt" id="spellSay"><svg class="i"><use href="#i-speak"/></svg>اسمع</button><button class="btn alt" id="spellUndo">⌫ امسح</button></div>
+    <div class="slots" id="slots"></div>
+    <div class="letters" id="letters"></div>
+  </div>
 </section>
 
 <!-- PARENT -->
 <section id="parent" class="screen" hidden>
-  <div class="topbar"><button class="back" data-go="home" aria-label="رجوع">➡️</button><h2>صفحة الوالدين</h2></div>
-  <div id="parentBody"></div>
-  <p class="note">التقدّم والصور محفوظة في هذا الهاتف فقط. الكلمات الوردية موعد مراجعتها اليوم.</p>
+  <div class="wrap">
+    <div class="topbar"><button class="back" data-go="home" aria-label="رجوع"><svg class="i"><use href="#i-back"/></svg></button><h2>صفحة الوالدين</h2></div>
+    <div id="parentBody"></div>
+    <p class="note">التقدّم والصور محفوظة في هذا الهاتف فقط. الكلمات الوردية موعد مراجعتها اليوم.</p>
 
-  <div class="kid-sum">
-    <h3>👨‍👧‍👦 أسماء الأطفال</h3>
-    <p class="note">تُحفظ في هذا الهاتف فقط، ولا تظهر في الكود المنشور. الاسم الإنجليزي ليُنطق صحيحاً.</p>
-    <div class="two">
-      <label class="field">🦁 الكبير (عربي)<input id="nmAnas" autocomplete="off"></label>
-      <label class="field">بالإنجليزية<input id="nmAnasEn" class="en" dir="ltr" autocomplete="off"></label>
-      <label class="field">🦋 الصغيرة (عربي)<input id="nmHafsa" autocomplete="off"></label>
-      <label class="field">بالإنجليزية<input id="nmHafsaEn" class="en" dir="ltr" autocomplete="off"></label>
+    <div class="kid-sum">
+      <h3>أسماء الأطفال</h3>
+      <p class="note">تُحفظ في هذا الهاتف فقط، ولا تظهر في الكود المنشور. الاسم الإنجليزي ليُنطق صحيحاً.</p>
+      <div class="two">
+        <label class="field">الكبير (عربي)<input id="nmAnas" autocomplete="off"></label>
+        <label class="field">بالإنجليزية<input id="nmAnasEn" class="en" dir="ltr" autocomplete="off"></label>
+        <label class="field">الصغيرة (عربي)<input id="nmHafsa" autocomplete="off"></label>
+        <label class="field">بالإنجليزية<input id="nmHafsaEn" class="en" dir="ltr" autocomplete="off"></label>
+      </div>
+      <div class="row"><button class="btn" id="saveNames">حفظ الأسماء</button></div>
     </div>
-    <div class="row"><button class="btn" id="saveNames">حفظ الأسماء</button></div>
-  </div>
 
-  <div class="kid-sum">
-    <h3>🧠 ذكاء Claude</h3>
-    <p class="note">ألصق مفتاح API من console.anthropic.com. يُحفظ في هذا الهاتف فقط ويُرسل إلى Anthropic وحدها، ولا يدخل في الكود. ضع حدّ إنفاق شهرياً في حسابك هناك.</p>
-    <label class="field">مفتاح API<input id="apiKey" type="password" class="en" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></label>
-    <label class="field">النموذج
-      <select id="model">
-        <option value="claude-opus-5-5">Opus 5.5 — الأدق (نحو 1 سنت للصورة)</option>
-        <option value="claude-haiku-5-5">Haiku 5.5 — الأرخص (أقل بكثير)</option>
-      </select>
-    </label>
-    <div class="row">
-      <button class="btn" id="saveKey">حفظ واختبار</button>
-      <button class="btn alt" id="delKey">حذف المفتاح</button>
+    <div class="kid-sum">
+      <h3>ذكاء Claude</h3>
+      <p class="note">ألصق مفتاح API من console.anthropic.com. يُحفظ في هذا الهاتف فقط ويُرسل إلى Anthropic وحدها، ولا يدخل في الكود. ضع حدّ إنفاق شهرياً في حسابك هناك.</p>
+      <label class="field">مفتاح API<input id="apiKey" type="password" class="en" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></label>
+      <label class="field">النموذج
+        <select id="model">
+          <option value="claude-opus-5-5">Opus 5.5 — الأدق (نحو 1 سنت للصورة)</option>
+          <option value="claude-haiku-5-5">Haiku 5.5 — الأرخص (أقل بكثير)</option>
+        </select>
+      </label>
+      <div class="row">
+        <button class="btn" id="saveKey">حفظ واختبار</button>
+        <button class="btn alt" id="delKey">حذف المفتاح</button>
+      </div>
+      <p id="keyStatus" class="note" aria-live="polite"></p>
     </div>
-    <p id="keyStatus" class="note" aria-live="polite"></p>
+    <div class="row"><button class="btn warn" id="resetBtn">مسح كل التقدّم</button></div>
   </div>
-  <div class="row"><button class="btn warn" id="resetBtn">مسح كل التقدّم</button></div>
 </section>
 
 <!-- RESULT DIALOG -->
@@ -267,18 +409,18 @@
   <div class="res-sentence en" id="resSentence"></div>
   <div class="res-spell en" id="resSpell"></div>
   <form method="dialog" class="row">
-    <button type="button" class="btn alt" id="resSay">🔊 مرة أخرى</button>
-    <button class="btn" value="ok" autofocus>👍 يا سلام</button>
-    <button type="button" class="btn alt" id="resAsk" hidden>🧠 ليس هذا؟</button>
+    <button type="button" class="btn alt" id="resSay"><svg class="i"><use href="#i-speak"/></svg>مرة أخرى</button>
+    <button class="btn" value="ok" autofocus>يا سلام!</button>
+    <button type="button" class="btn alt" id="resAsk" hidden>ليس هذا؟ اسأل Claude</button>
   </form>
 </dialog>
 
 <dialog id="story" aria-labelledby="storyTitle">
-  <h1 id="storyTitle" class="en" style="font-size:1.6rem;color:var(--grape)"></h1>
+  <h1 id="storyTitle" class="en"></h1>
   <div id="storyBody"></div>
   <form method="dialog" class="row">
-    <button type="button" class="btn alt" id="storyRead">🔊 اقرأ القصة</button>
-    <button class="btn" value="ok" autofocus>👍 انتهينا</button>
+    <button type="button" class="btn alt" id="storyRead"><svg class="i"><use href="#i-speak"/></svg>اقرأ القصة</button>
+    <button class="btn" value="ok" autofocus>انتهينا</button>
   </form>
 </dialog>
 
@@ -432,9 +574,7 @@ function party(n = 24) {
 }
 function addStars(n) { me().stars += n; save(); refreshStars(); }
 function refreshStars() {
-  const t = `⭐ ${me().stars}`;
-  document.getElementById("starCount").textContent = t;
-  document.querySelectorAll("[data-stars]").forEach(e => e.textContent = t);
+  document.querySelectorAll("#starCount b, [data-stars] b").forEach(e => e.textContent = me().stars);
 }
 
 // ---------- Navigation ----------
@@ -451,14 +591,16 @@ function renderHome() {
   for (const k of Object.keys(KIDS)) {
     document.querySelector(`[data-name="${k}"]`).textContent = kidName(k);
     const n = Object.keys(DB.kids[k].words).length;
-    document.querySelector(`[data-meta="${k}"]`).textContent = `⭐ ${DB.kids[k].stars} · ${n} كلمة`;
+    document.querySelector(`[data-meta="${k}"]`).textContent = `${DB.kids[k].stars} نجمة · ${n} كلمة`;
   }
 }
 document.querySelectorAll("[data-kid]").forEach(b => b.addEventListener("click", () => {
   kid = b.dataset.kid;
   const K = KIDS[kid];
-  document.getElementById("hello").textContent = `${K.face} أهلاً ${kidName(kid)}`;
+  document.getElementById("hello").textContent = `أهلاً ${kidName(kid)}`;
   document.getElementById("menu").classList.toggle("little", K.little);
+  document.getElementById("menuHead").className = `menuhead ${kid}`;
+  document.getElementById("menuAvatar").setAttribute("href", K.little ? "#a-fly" : "#a-lion");
   document.querySelectorAll("[data-only]").forEach(t => t.hidden = t.dataset.only !== kid);
   refreshStars();
   go("menu");
@@ -789,7 +931,7 @@ function found(p) {
 function renderTreasure() {
   go("treasure");
   const words = Object.entries(me().words).sort((a, b) => b[1].first - a[1].first);
-  document.getElementById("wordCount").textContent = `${words.length} 🎁`;
+  document.getElementById("wordCount").textContent = `${words.length} كلمة`;
   document.getElementById("storyBtn").hidden = !(hasKey() && words.length >= 2);
   const grid = document.getElementById("treasureGrid"); grid.replaceChildren();
   if (!words.length) { grid.innerHTML = '<p class="empty">📷 صوّر أول شيء لتبدأ كنزك!</p>'; return; }
@@ -902,7 +1044,7 @@ document.getElementById("toParent").addEventListener("click", () => {
     const week = ws.filter(([, w]) => now - w.first < 7 * DAY).length;
     const due = ws.filter(([, w]) => w.due <= now).length;
     const sec = document.createElement("div"); sec.className = "kid-sum";
-    sec.innerHTML = `<h3>${K.face} ${esc(kidName(k))}</h3>
+    sec.innerHTML = `<h3><svg viewBox="0 0 120 120" width="36" height="36" aria-hidden="true"><use href="${K.little ? "#a-fly" : "#a-lion"}"/></svg>${esc(kidName(k))}</h3>
       <p>⭐ ${d.stars} نجمة · ${ws.length} كلمة · ${week} هذا الأسبوع · ${due} للمراجعة اليوم</p>
       <div class="wlist">${ws.map(([c, w]) => `<span class="chip ${w.due <= now ? "due" : ""}"><span class="en">${esc(V(c)[0])}</span> · ${esc(V(c)[1])}</span>`).join("") || '<span class="note">لا كلمات بعد</span>'}</div>`;
     body.append(sec);
